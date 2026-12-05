@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Same Question, Twice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="lab.css">
+<style>
+.ask{font-size:clamp(19px,2.2vw,24px);font-weight:650;border-left:4px solid var(--accent);padding:4px 0 4px 16px;max-width:60ch}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.pair{grid-template-columns:minmax(0,1fr)}}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:10px 0;max-height:72vh;overflow:auto}
+.ln{display:grid;grid-template-columns:34px minmax(0,1fr) auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 10px 0 0}
+.ln .no{color:var(--code-dim);text-align:right;padding-right:10px;user-select:none}
+.ln.default{background:rgba(226,207,154,.16);box-shadow:inset 3px 0 #E2CF9A}
+.ln.differs{background:rgba(169,203,184,.14);box-shadow:inset 3px 0 #A9CBB8}
+.ln .b{font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;margin-left:8px;align-self:start;color:#27382E}
+.ln.default .b{background:#E2CF9A}.ln.differs .b{background:#A9CBB8}
+.notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.notes li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14px;align-items:baseline}
+.pin{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pin li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+@media(max-width:640px){.pin li{grid-template-columns:minmax(0,1fr)}}
+.pin code{font-family:var(--mono);font-size:13px;background:var(--surface-2);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+details summary{cursor:pointer;font-weight:600}
+.ran{display:grid;margin:0;padding:0;list-style:none}
+.ran li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;align-items:baseline}
+.ran li b{font-family:var(--mono);font-size:14px;font-weight:600}
+@media(max-width:760px){.ran li{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band"><div class="in">
+  <p class="small"><a href="index.html">Interactives</a></p>
+  <h1>Ask a chat window the same question twice</h1>
+  <p class="ask" id="ask"></p>
+  <p class="lede">You might expect two different scripts. Instead the model made nearly the same choices both times: where your data lives, what to overwrite, how to buffer, what "acreage inside" means. None of them were in the question. Every gap you leave gets filled with the same confident default, and you only see it if you read the code.</p>
+</div></header>
+<main class="band" style="padding-top:0"><div class="in">
+  <div class="row" role="group" aria-label="Highlight">
+    <button class="chip" type="button" data-show="default" aria-pressed="true">Silent defaults</button>
+    <button class="chip" type="button" data-show="differs" aria-pressed="false">Where they differ</button>
+    <button class="chip" type="button" data-show="all" aria-pressed="false">Both</button>
+  </div>
+  <div class="pair">
+    <section style="display:grid;gap:10px"><h3>First answer</h3><div class="code" id="c0" tabindex="0" aria-label="First answer's code"></div><ul class="notes" id="n0"></ul></section>
+    <section style="display:grid;gap:10px"><h3>Second answer</h3><div class="code" id="c1" tabindex="0" aria-label="Second answer's code"></div><ul class="notes" id="n1"></ul></section>
+  </div>
+  <div class="panel" style="display:grid;gap:10px">
+    <h2>Then we ran both</h2>
+    <p class="small" id="ranIntro"></p>
+    <ul class="ran" id="ranRows" aria-label="What each default changed when the scripts ran"></ul>
+    <p class="foot" id="ranSource"></p>
+  </div>
+  <div class="panel" style="display:grid;gap:10px">
+    <h2>Pin the defaults in AGENTS.md</h2>
+    <p class="small">One line each, written once, and every session starts with them.</p>
+    <ul class="pin">
+      <li><span>Guessed <code>C:\GIS\City.gdb\Parks</code> and a <code>PARK_NAME</code> field</span><code>Parks: data/parks.gpkg, a dated copy of Open SGID recreation.parks_local; the name field is "name".</code></li>
+      <li><span>Set <code>overwriteOutput = True</code></span><code>Never overwrite. Write new files to output/ with the date in the name.</code></li>
+      <li><span>Chose a geodesic buffer and geodesic acres</span><code>Work in EPSG:26912. Planar buffers and areas in meters; report acres.</code></li>
+      <li><span>One buffer per park; overlaps double-count</span><code>One buffer per park. Don't sum overlapping buffers into a citywide total.</code></li>
+      <li><span>Couldn’t tell what "acreage inside each buffer" meant, so reported both the whole buffer and the ring</span><code>"Acreage inside each buffer" means the 500-foot ring outside the park.</code></li>
+      <li><span>Neither ran it</span><code>Done means: it ran, the printed count equals the parks count, one park checked by hand.</code></li>
+    </ul>
+  </div>
+  <div class="panel" style="display:grid;gap:8px">
+    <h3>What both got right</h3>
+    <p>Both flagged that "acreage inside each buffer" is ambiguous, warned about split parks and overlaps, and said plainly that they hadn't run the script. A chat window can't run it. An agent can, and then the habits decide whether you can trust what it ran.</p>
+  </div>
+  <details class="panel"><summary>The full text of both answers</summary><div class="pair" style="margin-top:12px"><pre class="out" id="p0"></pre><pre class="out" id="p1"></pre></div></details>
+  <p class="foot" id="how"></p>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);let D=null,mode='default';
+function render(){
+ D.answers.forEach((a,ai)=>{
+  const c=$('c'+ai);c.innerHTML='';const notes=[];
+  a.code.split('\n').forEach((line,li)=>{
+   const h=D.highlights.find(h=>(mode==='all'||h.k===mode)&&new RegExp(h.re).test(line));
+   const row=document.createElement('div');row.className='ln'+(h?' '+h.k:'');
+   const no=document.createElement('span');no.className='no';no.textContent=li+1;
+   const tx=document.createElement('span');tx.textContent=line||' ';row.append(no,tx);
+   if(h){let idx=notes.findIndex(n=>n.h===h);if(idx<0){notes.push({h,line:li+1});idx=notes.length-1}const b=document.createElement('span');b.className='b';b.textContent=idx+1;row.append(b)}
+   c.append(row)});
+  const ul=$('n'+ai);ul.innerHTML='';
+  notes.forEach((n,i)=>{const li=document.createElement('li');const t=document.createElement('span');t.className='tag'+(n.h.k==='differs'?' cool':'');t.textContent=`${i+1} · line ${n.line}`;const s=document.createElement('span');s.textContent=n.h.note;li.append(t,s);ul.append(li)});
+ });
+ document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===mode));
+}
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{mode=b.dataset.show;render()});
+fetch('data/same-question.json').then(r=>r.json()).then(d=>{D=d;$('ask').textContent='\u201c'+d.prompt+'\u201d';$('how').textContent=d.how;
+ d.answers.forEach((a,i)=>$('p'+i).textContent=a.notes.replace('\n\n','\n\n[code shown above]\n\n'));
+ if(d.ran){$('ranIntro').textContent=d.ran.intro;$('ranSource').textContent=d.ran.source;
+  d.ran.rows.forEach(([what,val,why])=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=what;const b=document.createElement('b');b.textContent=val;const c=document.createElement('span');c.style.color='var(--muted)';c.textContent=why;li.append(a,b,c);$('ranRows').append(li)})}
+ render()}).catch(()=>{$('ask').textContent='The answers did not load.'});
+}
+</script>
+</body></html>

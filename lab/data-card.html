@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agent-Ready Data Card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="lab.css">
+<style>
+.form{display:grid;gap:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px 18px;border-radius:var(--r);border:2px solid var(--line);background:var(--surface)}
+.verdict b{font-size:34px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.verdict.ok{border-color:var(--good)}.verdict.ok b{color:var(--good)}
+.verdict.no{border-color:var(--bad)}.verdict.no b{color:var(--bad)}
+.preview{position:sticky;top:12px;display:grid;gap:12px}
+</style></head><body>
+<header class="band"><div class="in">
+  <p class="small"><a href="index.html">Interactives</a></p>
+  <h1>Agent-ready data card</h1>
+  <p class="lede">Before an agent reads a layer, someone should be able to answer these questions about it. The card becomes a README beside the data, the same idea Portolan builds into every catalog. It opens with a real Open SGID layer.</p>
+</div></header>
+<main class="band" style="padding-top:0"><div class="in">
+<div class="two">
+  <form class="form panel" id="f" autocomplete="off">
+    <div class="pair"><label class="f" for="name">Layer<input type="text" id="name"></label><label class="f" for="where">Where it lives<input type="text" id="where"></label></div>
+    <label class="f" for="purpose">What it is <span class="h">One sentence a newcomer would understand.</span><textarea id="purpose" rows="2"></textarea></label>
+    <div class="pair"><label class="f" for="steward">Steward or owner<input type="text" id="steward"></label><label class="f" for="license">License or terms<input type="text" id="license"></label></div>
+    <div class="pair"><label class="f" for="asof">This copy is dated<input type="date" id="asof"></label><label class="f" for="cadence">Source updates<input type="text" id="cadence"></label></div>
+    <div class="pair"><label class="f" for="epsg">EPSG code<input type="text" id="epsg" inputmode="numeric"></label><label class="f" for="geom">Geometry, count<input type="text" id="geom"></label></div>
+    <label class="f" for="fields">Fields worth knowing <span class="h">field: meaning, one per line.</span><textarea id="fields" rows="4"></textarea></label>
+    <label class="f" for="limits">Known limits and traps<textarea id="limits" rows="4"></textarea></label>
+    <label class="f" for="avoid">Don't use for<textarea id="avoid" rows="2"></textarea></label>
+    <label class="f" for="ai">May an AI agent read this?<select id="ai"><option value="">Not decided</option><option value="yes">Yes: public data</option><option value="copy">Yes, a scrubbed copy only</option><option value="no">No</option></select></label>
+    <label class="f" for="why">Why, and who decided<input type="text" id="why"></label>
+    <div class="row"><button class="btn ghost" type="button" id="example">Load the example</button><button class="btn ghost" type="button" id="blank">Start blank</button></div>
+  </form>
+  <div class="preview">
+    <div class="verdict" id="verdict"><b id="score"></b><div><h3 id="vt"></h3><p class="small" id="vs"></p></div></div>
+    <ul class="lint panel" id="lint" aria-live="polite"></ul>
+    <pre class="out" id="out" tabindex="0" aria-label="Generated README card"></pre>
+    <div class="row"><button class="btn" type="button" id="copy">Copy README card</button><span class="toast" id="toast" aria-live="polite"></span></div>
+  </div>
+</div>
+<p class="foot">Example facts read from Open SGID on November 30, 2026: 2,104 features, multipolygons, EPSG:26912; 390 have no status. The example stays “not ready” on purpose until its steward and license are confirmed on gis.utah.gov. Nothing you type leaves this page.</p>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const EX={name:'Local parks (recreation.parks_local)',where:'Open SGID (UGRC), public read-only PostGIS',
+ purpose:'Local and county park polygons across Utah, with type and acreage.',
+ steward:'Confirm on the layer’s gis.utah.gov page',license:'Confirm on gis.utah.gov',
+ asof:'2026-11-30',cadence:'As stewards submit updates',epsg:'26912',geom:'MultiPolygon, 2,104 features',
+ fields:'name: park name\ncity: managing entity; county parks say "Salt Lake County", not the city they sit in\ntype: Park, Neighborhood Park, Mini Park, City Park, Community Park and others; vocabularies differ by city\nacres: area in acres\nstatus: blank on 390 records',
+ limits:'Mixes city and county parks. Trailheads are a separate layer (recreation.trailheads).\nA park near a city line may belong to the neighboring city or the county.\nType categories are not standardized statewide.',
+ avoid:'Walking distance or park access by itself: it has no entrances or paths.',
+ ai:'yes',why:'Public data with no personal information. Brian Busch, November 30, 2026.'};
+const BLANK=Object.fromEntries(Object.keys(EX).map(k=>[k,'']));
+const KEYS=Object.keys(EX);
+function load(o){for(const k of KEYS)$(k).value=o[k];render()}
+function read(){const o={};for(const k of KEYS)o[k]=$(k).value.trim();return o}
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const AI={yes:'Yes: public data',copy:'Yes, a scrubbed copy only',no:'No'};
+function build(o){
+ const L=[`# ${o.name||'Untitled layer'}`,'',o.purpose||'(what it is)','',
+  `- Where: ${o.where||'?'}`,`- Steward: ${o.steward||'?'}`,`- License or terms: ${o.license||'?'}`,
+  `- This copy: ${o.asof||'undated'} (source updates: ${o.cadence||'?'})`,
+  `- Coordinate system: ${o.epsg?'EPSG:'+o.epsg.replace(/^epsg:/i,''):'not stated'}`,`- Geometry: ${o.geom||'?'}`,'',
+  '## Fields',...(lines(o.fields).length?lines(o.fields).map(x=>'- '+x):['- (none described)']),'',
+  '## Known limits',...(lines(o.limits).length?lines(o.limits).map(x=>'- '+x):['- (none written down)']),''];
+ if(lines(o.avoid).length)L.push('## Don’t use for',...lines(o.avoid).map(x=>'- '+x),'');
+ L.push('## AI agents',`- May read: ${AI[o.ai]||'not decided'}`,`- Decided: ${o.why||'?'}`);
+ return L.join('\n');
+}
+function checks(o){
+ const c=[];const add=(ok,t)=>c.push([ok,t]);
+ add(!!o.epsg,o.epsg?`Coordinate system stated (EPSG:${o.epsg.replace(/^epsg:/i,'')}).`:'No EPSG code. An agent will guess, often wrong.');
+ add(!!o.asof,o.asof?'The copy is dated, so results can be traced to a version.':'Undated copy. Nobody can say which version a result came from.');
+ add(!!o.ai,o.ai?`AI access decided: ${AI[o.ai]}.`:'Nobody has decided whether an agent may read this.');
+ add(!!o.why,o.why?'The decision has a reason and a name.':'Say why, and who decided.');
+ add(lines(o.limits).length>0,lines(o.limits).length?`${lines(o.limits).length} known limits written down.`:'No known limits. Every layer has some.');
+ add(lines(o.fields).length>=2,lines(o.fields).length>=2?`${lines(o.fields).length} fields explained.`:'Explain the fields an agent could misread.');
+ const stewardOk=!!o.steward&&!/confirm|^\?$/i.test(o.steward);
+ add(stewardOk,stewardOk?'Steward named.':'Steward not confirmed. Who answers questions about it?');
+ add(!!o.license&&!/confirm/i.test(o.license),o.license&&!/confirm/i.test(o.license)?'License or terms stated.':'License or terms not confirmed yet.');
+ return c;
+}
+function render(){
+ const o=read();$('out').textContent=build(o);
+ const c=checks(o);const n=c.filter(x=>x[0]).length;
+ $('score').textContent=`${n}/${c.length}`;
+ const v=$('verdict');
+ const must=c.every(x=>x[0]);const ready=o.ai&&o.ai!=='no'&&must;
+ v.className='verdict '+(o.ai==='no'?'no':ready?'ok':'');
+ $('vt').textContent=o.ai==='no'?'Keep agents away':ready?(o.ai==='copy'?'Ready: give the agent the scrubbed copy only':'Ready to hand to an agent'):'Not ready yet';
+ $('vs').textContent=o.ai==='no'?'Decided and documented. Point agents at something else.':ready?'Every question answered, including terms, steward and who decided.':`${c.length-n} question${c.length-n===1?'':'s'} still open. Every one must be answered before an agent reads this.`;
+ $('lint').innerHTML=c.map(()=>'<li><span></span><span></span></li>').join('');
+ [...$('lint').children].forEach((li,i)=>{li.firstChild.className='tag '+(c[i][0]?'good':'bad');li.firstChild.textContent=c[i][0]?'OK':'Open';li.lastChild.textContent=c[i][1]});
+ try{localStorage.setItem('datacard-draft',JSON.stringify(o))}catch(e){}
+}
+$('f').addEventListener('input',render);$('f').addEventListener('change',render);
+$('example').onclick=()=>load(EX);$('blank').onclick=()=>load(BLANK);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('toast').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('toast').textContent='Selected. Press Ctrl+C.'}setTimeout(()=>$('toast').textContent='',3000)};
+let saved=null;try{saved=JSON.parse(localStorage.getItem('datacard-draft')||'null')}catch(e){}
+load(saved&&typeof saved==='object'?{...EX,...saved}:EX);
+}
+</script>
+</body></html>

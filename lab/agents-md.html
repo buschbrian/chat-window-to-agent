@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AGENTS.md Builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="lab.css">
+<style>
+.form{display:grid;gap:14px}
+.preview{position:sticky;top:12px;display:grid;gap:10px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.files{display:flex;gap:6px;flex-wrap:wrap}
+</style></head><body>
+<header class="band"><div class="in">
+  <p class="small"><a href="index.html">Interactives</a></p>
+  <h1>Write your AGENTS.md</h1>
+  <p class="lede">A short file of the things an agent can't see: your data, your coordinate system, your traps, your never-list, and what "done" means. It opens with a real example from the schools-and-parks demo. Change anything; the file and the checks update as you type.</p>
+</div></header>
+<main class="band" style="padding-top:0"><div class="in">
+<div class="two">
+  <form class="form panel" id="f" autocomplete="off">
+    <label class="f" for="title">Project<input type="text" id="title"></label>
+    <label class="f" for="goal">Goal <span class="h">One question, in plain words.</span><textarea id="goal" rows="2"></textarea></label>
+    <label class="f" for="data">Data <span class="h">One source per line. Say what is read-only.</span><textarea id="data" rows="4"></textarea></label>
+    <label class="f" for="crsIn">Inputs arrive in<select id="crsIn"></select></label>
+    <label class="f" for="crsWork">Measure and draw in<select id="crsWork"></select></label>
+    <label class="f" for="units">Report results in<select id="units"><option>meters and acres</option><option>US survey feet and acres</option><option>miles and acres</option><option>meters and square meters</option></select></label>
+    <label class="f" for="traps">Known traps <span class="h">What you know that the data doesn't say.</span><textarea id="traps" rows="4"></textarea></label>
+    <fieldset class="checks" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Tools allowed</legend>
+      <label><input type="checkbox" id="t_arcpy">ArcPy (ArcGIS Pro)</label>
+      <label><input type="checkbox" id="t_duckdb">DuckDB with the spatial extension</label>
+      <label><input type="checkbox" id="t_gdal">GDAL / ogr2ogr</label>
+      <label><input type="checkbox" id="t_geopandas">GeoPandas and pyproj</label>
+    </fieldset>
+    <fieldset class="checks" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Never</legend>
+      <label><input type="checkbox" id="n_cred">Credentials or tokens in code, prompts or commits</label>
+      <label><input type="checkbox" id="n_pii">Resident names, addresses or phone numbers</label>
+      <label><input type="checkbox" id="n_live">Write to a live service or the source data</label>
+      <label><input type="checkbox" id="n_push">Push, publish or share without a person</label>
+    </fieldset>
+    <fieldset class="checks" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">Workflow</legend>
+      <label><input type="checkbox" id="w_plan">Plan first, and wait for approval</label>
+      <label><input type="checkbox" id="w_branch">Work on a branch (no git? a copied geodatabase and a change report)</label>
+    </fieldset>
+    <label class="f" for="done">Done means <span class="h">Checkable statements, one per line.</span><textarea id="done" rows="4"></textarea></label>
+    <div class="row"><button class="btn ghost" type="button" id="example">Load the example</button><button class="btn ghost" type="button" id="blank">Start blank</button></div>
+  </form>
+  <div class="preview">
+    <div class="panel" style="display:grid;gap:10px">
+      <h3>Checks</h3>
+      <ul class="lint" id="lint" aria-live="polite"></ul>
+    </div>
+    <div class="meta"><span id="count"></span><span class="files" id="files"></span></div>
+    <pre class="out" id="out" tabindex="0" aria-label="Generated AGENTS.md"></pre>
+    <div class="row"><button class="btn" type="button" id="copy">Copy AGENTS.md</button><span class="toast" id="toast" aria-live="polite"></span></div>
+    <p class="small" id="howto"></p>
+  </div>
+</div>
+<p class="foot">Coordinate systems checked against the EPSG registry (via GDAL), November 30, 2026. Nothing you type leaves this page.</p>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CRS=[
+ ['','Not decided yet'],
+ ['26912','NAD83 / UTM zone 12N (EPSG:26912), Transverse Mercator, meters'],
+ ['6341','NAD83(2011) / UTM zone 12N (EPSG:6341), Transverse Mercator, meters'],
+ ['32142','NAD83 / Utah North (EPSG:32142), Lambert Conformal Conic, meters'],
+ ['32143','NAD83 / Utah Central (EPSG:32143), Lambert Conformal Conic, meters'],
+ ['32144','NAD83 / Utah South (EPSG:32144), Lambert Conformal Conic, meters'],
+ ['5070','NAD83 / Conus Albers (EPSG:5070), Albers Equal Area, meters'],
+ ['3560','NAD83 / Utah North (EPSG:3560), Lambert Conformal Conic, US survey feet'],
+ ['3566','NAD83 / Utah Central (EPSG:3566), Lambert Conformal Conic, US survey feet'],
+ ['3567','NAD83 / Utah South (EPSG:3567), Lambert Conformal Conic, US survey feet'],
+ ['4326','WGS 84 longitude/latitude (EPSG:4326), degrees: input and web GeoJSON'],
+ ['3857','Web Mercator (EPSG:3857): web map display only']];
+for(const id of ['crsIn','crsWork'])$(id).innerHTML=CRS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const EX={title:'Millcreek schools far from a park',
+ goal:'Which pre-K to 12 schools inside Millcreek are more than half a mile (804.67 m) in a straight line from the nearest local park?',
+ data:'Open SGID (UGRC, public, read-only): society.schools_prek_to_12, recreation.parks_local, boundaries.municipal_boundaries\nSnapshot each layer once to data/snapshot/<table>_<date>.parquet and work only from the snapshot',
+ crsIn:'26912',crsWork:'26912',units:'meters and acres',
+ traps:'The schools’ city field is a mailing city: Millcreek schools say SALT LAKE CITY. Select with the Millcreek boundary.\nMeasure to every park, not only parks inside Millcreek; the nearest one can be across the city line.\nDo not use the enrollment or demographic columns.',
+ t_arcpy:false,t_duckdb:true,t_gdal:true,t_geopandas:false,n_cred:true,n_pii:true,n_live:true,n_push:true,w_plan:true,w_branch:true,
+ done:'results.csv lists each school over the threshold with its nearest park and distance in meters\nREADME states the source, snapshot date, EPSG code, method and what this can’t tell you\nOne school is checked by hand and matches within 5 m'};
+const BLANK={title:'',goal:'',data:'',crsIn:'',crsWork:'',units:'meters and acres',traps:'',t_arcpy:false,t_duckdb:false,t_gdal:false,t_geopandas:false,n_cred:true,n_pii:true,n_live:true,n_push:true,w_plan:true,w_branch:true,done:''};
+const KEYS=Object.keys(EX);
+function load(o){for(const k of KEYS){const el=$(k);if(el.type==='checkbox')el.checked=!!o[k];else el.value=o[k]}render()}
+function read(){const o={};for(const k of KEYS){const el=$(k);o[k]=el.type==='checkbox'?el.checked:el.value.trim()}return o}
+const name=v=>(CRS.find(c=>c[0]===v)||['',''])[1];
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+function build(o){
+ const L=[`# AGENTS.md: ${o.title||'Untitled project'}`,''];
+ L.push('## Goal',...(lines(o.goal).length?lines(o.goal).map(x=>'- '+x):['- (say the question here)']),'');
+ L.push('## Data',...(lines(o.data).length?lines(o.data).map(x=>'- '+x):['- (list each source)']),'');
+ L.push('## Coordinates');
+ L.push(o.crsIn?`- Inputs arrive in ${name(o.crsIn)}.`:'- Inputs: coordinate system not stated yet.');
+ L.push(o.crsWork?`- Measure and draw in ${name(o.crsWork)}.`:'- Working coordinate system: not decided yet.');
+ L.push(`- Report results in ${o.units}.`,'- Check one known distance or area by hand before trusting the rest.','');
+ if(lines(o.traps).length)L.push('## Known traps',...lines(o.traps).map(x=>'- '+x),'');
+ const tools=[o.t_arcpy&&'ArcPy',o.t_duckdb&&'DuckDB (spatial)',o.t_gdal&&'GDAL/ogr2ogr',o.t_geopandas&&'GeoPandas and pyproj'].filter(Boolean);
+ L.push('## Rules');
+ if(tools.length)L.push(`- Tools: ${tools.join(', ')}. Ask before installing anything else.`);
+ if(o.w_plan)L.push('- Plan first, and wait for approval before writing files.');
+ if(o.w_branch)L.push('- Work on a branch. Commit when done. Never push.');
+ const nev=[o.n_cred&&'No credentials or tokens in code, prompts or commits.',o.n_pii&&'No resident names, addresses or phone numbers.',o.n_live&&'Never write to a live service or the source data. Work on copies.',o.n_push&&'Never publish or share results; a person does that.'].filter(Boolean);
+ L.push('');
+ if(nev.length)L.push('## Never',...nev.map(x=>'- '+x),'');
+ L.push('## Done means',...(lines(o.done).length?lines(o.done).map(x=>'- '+x):['- (checkable statements)']));
+ return L.join('\n');
+}
+function lint(o,text){
+ const out=[];const add=(k,t)=>out.push([k,t]);
+ if(!o.crsWork)add('bad','No working coordinate system. The agent will guess, and often measures in degrees.');
+ else if(o.crsWork==='4326')add('bad','Measuring in EPSG:4326 gives degrees, not meters. Pick UTM 12N or State Plane.');
+ else if(o.crsWork==='3857')add('bad','Web Mercator stretches lengths about 25 to 35% across Utah. Measure in UTM 12N or State Plane.');
+ else if(o.crsWork==='5070')add('good','Albers Equal Area (EPSG:5070): right for statewide areas and densities. It keeps area, not distance, so measure local distances in UTM or State Plane.');
+ else add('good',`Names an EPSG code: ${o.crsWork}.`);
+ if(!o.crsIn)add('warn','Say what the inputs arrive in, so the agent knows when to reproject.');
+ if(o.crsWork && /3560|3566|3567/.test(o.crsWork)&&/meters/.test(o.units))add('warn','State Plane in US survey feet, reported in meters: say who converts, and when.');
+ if(!lines(o.done).length)add('bad','No "done means". Without a finish line the agent decides when it is finished.');
+ else add('good',`${lines(o.done).length} checkable finish-line statements.`);
+ if(!lines(o.traps).length)add('warn','No known traps. What would a new analyst get wrong with this data?');
+ else add('good',`${lines(o.traps).length} known traps written down.`);
+ if(!o.n_cred||!o.n_pii)add('warn','The never-list is missing credentials or resident information.');
+ if(!o.w_plan)add('warn','No plan step. A plan is the cheapest place to catch a wrong assumption.');
+ const n=text.split('\n').length;if(n>80)add('warn',`${n} lines. Every line loads into every session; keep it short.`);
+ return out;
+}
+function render(){
+ const o=read();const text=build(o);$('out').textContent=text;
+ const n=text.split('\n').length;$('count').textContent=`${n} lines · about ${Math.round(text.length/4)} tokens`;
+ const icon={good:'tag good',warn:'tag',bad:'tag bad'},lab={good:'OK',warn:'Check',bad:'Fix'};
+ $('lint').innerHTML=lint(o,text).map(([k,t])=>`<li><span class="${icon[k]}">${lab[k]}</span><span></span></li>`).join('');
+ [...$('lint').querySelectorAll('li span:last-child')].forEach((s,i)=>s.textContent=lint(o,text)[i][1]);
+ $('files').innerHTML='<span class="tag cool">Codex: AGENTS.md</span><span class="tag cool">Claude Code: CLAUDE.md with @AGENTS.md</span><span class="tag cool">Antigravity CLI and VS Code Copilot: AGENTS.md</span>';
+ $('howto').textContent='Save it as AGENTS.md in the project folder. Claude Code reads CLAUDE.md, so add a one-line CLAUDE.md that says @AGENTS.md. Codex, Google’s Antigravity CLI and GitHub Copilot in VS Code read AGENTS.md as it is. (Gemini CLI, which Antigravity replaced in June 2026, reads GEMINI.md unless you set context.fileName.)';
+ try{localStorage.setItem('agentsmd-draft',JSON.stringify(o))}catch(e){}
+}
+$('f').addEventListener('input',render);$('f').addEventListener('change',render);
+$('example').onclick=()=>load(EX);$('blank').onclick=()=>load(BLANK);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('toast').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('out'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('toast').textContent='Selected. Press Ctrl+C.'}setTimeout(()=>$('toast').textContent='',3000)};
+let saved=null;try{saved=JSON.parse(localStorage.getItem('agentsmd-draft')||'null')}catch(e){}
+load(saved&&typeof saved==='object'?{...EX,...saved}:EX);
+}
+</script>
+</body></html>

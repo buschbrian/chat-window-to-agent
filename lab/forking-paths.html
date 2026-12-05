@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forking Paths</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="lab.css">
+<style>
+.fp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.fp{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;aspect-ratio:460/560;width:100%;max-height:78vh;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.mapbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.veil{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px)}
+.veil[hidden]{display:none}
+.big{display:flex;gap:26px;flex-wrap:wrap}
+.big div{display:grid;gap:2px}
+.big b{font-size:44px;line-height:1;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:4px}
+.ctl .top{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl output{font-family:var(--mono);font-weight:600}
+.log{display:grid;gap:4px;max-height:260px;overflow:auto;margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:13px}
+.log li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:5px 8px;border-radius:6px;background:var(--bg)}
+.log li.commit{outline:2px solid var(--good)}
+.spread{font-size:15px}
+</style></head><body>
+<header class="band"><div class="in">
+  <p class="small"><a href="index.html">Interactives</a></p>
+  <h1>Same data, different hot spots</h1>
+  <p class="lede">Every hot-spot map rests on choices: how far to look, how much counts as hot, which events count at all. An agent asked to find a hot spot will try settings until it finds one, and report the one that worked. Move the dials and watch the answer change. Then try it the honest way: commit first, look second.</p>
+</div></header>
+<main class="band" style="padding-top:0"><div class="in">
+<div class="fp">
+  <div style="display:grid;gap:10px">
+    <div class="mapbox" id="mapbox">
+      <canvas id="cv" role="img" aria-label="Map of Utah with 2025 earthquakes and the hot spots found with the current settings"></canvas>
+      <div class="veil" id="veil" hidden><div style="display:grid;gap:12px;max-width:34ch"><h2>Settings locked</h2><p class="small">You chose them before seeing the result. That is pre-registration: whatever the map shows now is the answer you report.</p><button class="btn" type="button" id="reveal">Show the result</button></div></div>
+    </div>
+    <p class="small" id="legend">Dots: earthquakes. Orange: hot spots. Numbers: hot spots, largest first.</p>
+  </div>
+  <div style="display:grid;gap:16px">
+    <div class="big"><div><b id="nHot">0</b><span class="small">hot spots</span></div><div><b id="area">0</b><span class="small">km² in the largest</span></div><div><b id="nPts">0</b><span class="small">earthquakes used</span></div></div>
+    <div class="panel" style="display:grid;gap:14px">
+      <div class="ctl"><div class="top"><label for="bw">Search radius</label><output id="bwV"></output></div><input type="range" id="bw" min="4" max="40" step="1" value="12"></div>
+      <div class="ctl"><div class="top"><label for="pct">Hot means the densest</label><output id="pctV"></output></div><input type="range" id="pct" min="1" max="15" step="1" value="5"></div>
+      <div class="ctl"><div class="top"><label for="mag">Smallest magnitude counted</label><output id="magV"></output></div><input type="range" id="mag" min="1" max="2.5" step="0.1" value="1"></div>
+      <div class="row"><button class="chip" type="button" id="pa">Analyst A: 8 km, top 3%</button><button class="chip" type="button" id="pb">Analyst B: 30 km, top 12%</button></div>
+      <div class="row"><button class="btn" type="button" id="commit">Commit first</button><button class="btn ghost" type="button" id="clear">Clear the log</button></div>
+    </div>
+    <div class="panel" style="display:grid;gap:10px">
+      <h3>Every setting you tried</h3>
+      <p class="spread" id="spread" aria-live="polite"></p>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+</div>
+<div class="panel" style="display:grid;gap:8px">
+  <h3>The habit</h3>
+  <p>Write the settings into AGENTS.md before the run: radius, threshold, which events count. Have the agent log every setting it tries, not just the one it reports. A result you would have reported whichever way the dials landed is a finding; one you went looking for is a choice.</p>
+</div>
+<p class="foot" id="src"></p>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+let D=null,grid=null,inside=null,G=3000,nx,ny,x0,y0,state={bw:12,pct:5,mag:1},runs=[],committed=false,settleT=null,lastKey='';
+const css=n=>{const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();if(!v.startsWith('light-dark'))return v||'#888';const p=document.createElement('i');p.style.color=`var(${n})`;document.body.append(p);const c=getComputedStyle(p).color;p.remove();return c||'#888'};
+function pip(x,y,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[a,b]=ring[i],[p,q]=ring[j];if((b>y)!==(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c}
+function setup(){
+ const ring=D.outline[0];const xs=ring.map(p=>p[0]),ys=ring.map(p=>p[1]);
+ x0=Math.min(...xs);y0=Math.min(...ys);nx=Math.ceil((Math.max(...xs)-x0)/G);ny=Math.ceil((Math.max(...ys)-y0)/G);
+ inside=new Uint8Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)inside[j*nx+i]=pip(x0+(i+.5)*G,y0+(j+.5)*G,ring)?1:0;
+ grid=new Float32Array(nx*ny);
+}
+function analyse(){
+ const{bw,pct,mag}=state,h=bw*1000,r=Math.ceil(h/G);grid.fill(0);let used=0;
+ for(const[x,y,m]of D.points){if(m<mag)continue;used++;const ci=Math.floor((x-x0)/G),cj=Math.floor((y-y0)/G);
+  for(let j=Math.max(0,cj-r);j<=Math.min(ny-1,cj+r);j++)for(let i=Math.max(0,ci-r);i<=Math.min(nx-1,ci+r);i++){
+   const dx=x0+(i+.5)*G-x,dy=y0+(j+.5)*G-y,u=(dx*dx+dy*dy)/(h*h);if(u<1)grid[j*nx+i]+=(1-u)*(1-u)}}
+ const vals=[];for(let k=0;k<grid.length;k++)if(inside[k])vals.push(grid[k]);vals.sort((a,b)=>b-a);
+ const cut=Math.max(vals[Math.max(0,Math.floor(vals.length*pct/100)-1)]||0,1e-9);
+ const hot=new Int32Array(nx*ny).fill(-1),comps=[];
+ for(let k=0;k<grid.length;k++){if(!inside[k]||grid[k]<cut||hot[k]!==-1)continue;const id=comps.length,st=[k];hot[k]=id;let n=0,sx=0,sy=0;
+  while(st.length){const c=st.pop();n++;const ci=c%nx,cj=(c-ci)/nx;sx+=ci;sy+=cj;
+   for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const i2=ci+di,j2=cj+dj;if(i2<0||j2<0||i2>=nx||j2>=ny)continue;const c2=j2*nx+i2;if(inside[c2]&&grid[c2]>=cut&&hot[c2]===-1){hot[c2]=id;st.push(c2)}}}
+  comps.push({n,cx:sx/n,cy:sy/n})}
+ return{used,hot,comps,km2:comps.reduce((a,c)=>Math.max(a,c.n),0)*G*G/1e6};
+}
+function draw(res){
+ const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ const pad=14,s=Math.min((W-2*pad)/(nx*G),(H-2*pad)/(ny*G)),ox=(W-nx*G*s)/2,oy=(H-ny*G*s)/2;
+ const X=x=>ox+(x-x0)*s,Y=y=>H-oy-(y-y0)*s;
+ cx.clearRect(0,0,W,H);
+ const ring=D.outline[0];cx.beginPath();ring.forEach(([x,y],i)=>i?cx.lineTo(X(x),Y(y)):cx.moveTo(X(x),Y(y)));cx.closePath();cx.fillStyle=css('--bg');cx.fill();
+ const order=res.comps.map((c,i)=>i).sort((a,b)=>res.comps[b].n-res.comps[a].n),rank=new Map(order.map((c,i)=>[c,i+1]));
+ cx.fillStyle=css('--accent');cx.globalAlpha=.55;const cs=G*s+.6;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){if(res.hot[j*nx+i]>=0)cx.fillRect(X(x0+i*G),Y(y0+(j+1)*G),cs,cs)}
+ cx.globalAlpha=1;cx.fillStyle=css('--ink');
+ for(const[x,y,m]of D.points){if(m<state.mag)continue;cx.globalAlpha=.55;cx.beginPath();cx.arc(X(x),Y(y),.8+(m-1)*.9,0,7);cx.fill()}
+ cx.globalAlpha=1;cx.strokeStyle=css('--ink');cx.lineWidth=1.5;cx.beginPath();ring.forEach(([x,y],i)=>i?cx.lineTo(X(x),Y(y)):cx.moveTo(X(x),Y(y)));cx.closePath();cx.stroke();
+ cx.font='600 13px '+css('--mono');cx.textAlign='center';cx.textBaseline='middle';
+ order.slice(0,12).forEach(c=>{const p=res.comps[c],px=X(x0+(p.cx+.5)*G),py=Y(y0+(p.cy+.5)*G),t=String(rank.get(c));
+  cx.fillStyle=css('--surface');cx.beginPath();cx.arc(px,py,10,0,7);cx.fill();cx.strokeStyle=css('--accent');cx.lineWidth=2;cx.stroke();cx.fillStyle=css('--ink');cx.fillText(t,px,py+.5)});
+}
+function update(){
+ $('bwV').textContent=state.bw+' km';$('pctV').textContent='top '+state.pct+'% of Utah';$('magV').textContent='M'+state.mag.toFixed(1);
+ clearTimeout(settleT);
+ if(committed){cx.clearRect(0,0,cv.width,cv.height);$('nHot').textContent='?';$('area').textContent='?';$('nPts').textContent='?';return}
+ const res=analyse();draw(res);
+ $('nHot').textContent=res.comps.length;$('area').textContent=Math.round(res.km2).toLocaleString('en-US');$('nPts').textContent=res.used.toLocaleString('en-US');
+ settleT=setTimeout(()=>logRun(res.comps.length,res.km2),700);
+}
+function logRun(n,km2,commit=false){
+ const key=`${state.bw}|${state.pct}|${state.mag}`;if(key===lastKey&&!commit)return;lastKey=key;
+ runs.push({...state,n,km2,commit});renderLog();
+}
+function renderLog(){
+ const ns=runs.map(r=>r.n);
+ $('log').innerHTML=runs.map((r,i)=>`<li class="${r.commit?'commit':''}"><span>${i+1}</span><span>${r.bw} km · top ${r.pct}% · M${r.mag.toFixed(1)}+</span><span>${r.n} hot</span></li>`).join('');
+ $('log').scrollTop=1e6;
+ $('spread').textContent=runs.length<2?'Try a few settings. Each one is logged here.':`${runs.length} settings tried. They found between ${Math.min(...ns)} and ${Math.max(...ns)} hot spots. Any one of these maps could be the one that gets reported.`;
+}
+function setFrom(){state={bw:+$('bw').value,pct:+$('pct').value,mag:+$('mag').value};update()}
+['bw','pct','mag'].forEach(id=>{$(id).addEventListener('input',setFrom);$(id).addEventListener('change',()=>{if(!committed){clearTimeout(settleT);const r=analyse();logRun(r.comps.length,r.km2)}})});
+const preset=(bw,pct)=>{$('bw').value=bw;$('pct').value=pct;setFrom()};
+$('pa').onclick=()=>preset(8,3);$('pb').onclick=()=>preset(30,12);
+$('clear').onclick=()=>{runs=[];lastKey='';renderLog()};
+$('commit').onclick=()=>{committed=!committed;$('veil').hidden=!committed;$('commit').textContent=committed?'Cancel':'Commit first';
+ if(committed){$('legend').textContent='Map hidden. Set the dials to what you would choose before looking, then show the result.'}update()};
+$('reveal').onclick=()=>{committed=false;$('veil').hidden=true;$('commit').textContent='Commit first';const res=analyse();draw(res);$('nHot').textContent=res.comps.length;$('area').textContent=Math.round(res.km2).toLocaleString('en-US');$('nPts').textContent=res.used.toLocaleString('en-US');lastKey='';logRun(res.comps.length,res.km2,true);$('legend').textContent='Dots: earthquakes. Orange: hot spots. Numbers: hot spots, largest first. The green row is the one you committed to.'};
+new ResizeObserver(()=>{if(D)draw(analyse())}).observe($('mapbox'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(D)draw(analyse())});
+fetch('data/utah-quakes-2025.json').then(r=>r.json()).then(d=>{D=d;$('src').textContent='Data: '+d.source+'. Kernel density (quartic) on a 3 km grid; hot spots are connected cells above the chosen percentile.';setup();setFrom()}).catch(()=>{$('legend').textContent='The earthquake data did not load.'});
+}
+</script>
+</body></html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Session Replay</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="lab.css">
+<style>
+.strip{display:flex;gap:2px;height:34px;border-radius:8px;overflow:hidden;background:var(--line)}
+.strip button{flex:1 1 0;border:0;padding:0;cursor:pointer;background:var(--c);opacity:.55;min-width:3px}
+.strip button[aria-current=true]{opacity:1;outline:3px solid var(--ink);outline-offset:-3px}
+.strip button.err{background:repeating-linear-gradient(135deg,var(--c) 0 4px,var(--bad) 4px 8px)}
+.clock{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.rp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.rp{grid-template-columns:minmax(0,1fr)}}
+.step{display:grid;gap:12px}
+.step h2{font-size:22px}
+.kind{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff;background:var(--c)}
+.outhead{font-size:13px;font-weight:600;color:var(--muted)}
+pre.res{margin:0;background:var(--surface-2);color:var(--ink);border-radius:10px;padding:12px;font-family:var(--mono);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto}
+pre.res.err{outline:2px solid var(--bad)}
+.legend{display:grid;gap:6px}
+.legend button{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;text-align:left;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.legend i{width:14px;height:14px;border-radius:3px;background:var(--c)}
+.legend span:last-child{font-family:var(--mono);color:var(--muted)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body>
+<header class="band"><div class="in">
+  <p class="small"><a href="index.html">Interactives</a></p>
+  <h1>Watch the agent work, one step at a time</h1>
+  <p class="lede">A real Claude Code session answering the schools-and-parks question, step by step. Each step is tagged with the part of the harness it shows: context, plan, tool, check, git. Use the arrows, or jump straight to the moment a check failed and the agent fixed it.</p>
+  <p class="small" id="label"></p>
+</div></header>
+<main class="band" style="padding-top:0"><div class="in">
+  <div class="clock"><span id="pos"></span><span id="time"></span></div>
+  <div class="strip" id="strip" role="group" aria-label="Steps of the session"></div>
+  <div class="ctrl">
+    <button class="btn ghost" type="button" id="prev" aria-label="Previous step">← Back</button>
+    <button class="btn" type="button" id="play">Play</button>
+    <button class="btn ghost" type="button" id="next" aria-label="Next step">Next →</button>
+    <button class="btn ghost" type="button" id="jumpFail">Jump to the failed check</button>
+  </div>
+  <div class="rp">
+    <article class="panel step" id="step" aria-live="polite"></article>
+    <aside style="display:grid;gap:14px">
+      <div class="panel" style="display:grid;gap:8px"><h3 id="whatH">What this step is</h3><p id="what"></p></div>
+      <div class="panel" style="display:grid;gap:8px"><h3>In this session</h3><div class="legend" id="legend"></div><p class="small">Click a kind to jump to its next step.</p></div>
+    </aside>
+  </div>
+  <p class="foot">Built from the session log by scripts/log_to_replay.py, which keeps only the prompt, the agent's words, tool calls, results and hook outcomes. Paths are shortened and email addresses hidden. The Open SGID login shown in commands is UGRC's public read-only one.</p>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K={
+ prompt:{n:'Your request',c:'#5C5A50',w:'What you asked. Before this first message, Claude Code already loaded the project’s CLAUDE.md, which pulls in AGENTS.md: the goal, data, coordinate system, traps and finish line.'},
+ context:{n:'Context',c:'#6E8982',w:'The agent reads files and settings so it knows the project before it acts. Nothing is changed yet.'},
+ plan:{n:'Plan',c:'#A33D27',w:'What it intends to do, written down before it does it. In plan mode the agent stops here until a person approves.'},
+ tool:{n:'Tool',c:'#2F5E4A',w:'A real command runs on your machine: DuckDB, ogr2ogr, ogrinfo. The output goes back to the model, which decides what to do next. The model only writes text; the harness turns that text into this command.'},
+ write:{n:'Write',c:'#3E3D33',w:'The agent writes or edits a file. Each write is plain text you can read in a diff before it goes anywhere.'},
+ hook:{n:'Check (hook)',c:'#4E8A6C',w:'A hook in .claude/settings.json runs the project’s check script after every write. It is plain Python, not the model. When it fails, its message goes straight back to the agent.'},
+ check:{n:'Check (agent)',c:'#4E8A6C',w:'The agent runs the project’s check script itself, as AGENTS.md’s "Done means" asks, or through a run script it wrote that ends with the check. The hook also runs it after every write, silently while it passes.'},
+ git:{n:'Git',c:'#8C6A2E',w:'A branch and commits: the work arrives as a reviewable change, not an edit in place. The settings deny any push.'},
+ say:{n:'Agent',c:'#5C5A50',w:'The agent says what it found or decided. Fluent is not the same as verified, which is why the checks exist.'},
+ answer:{n:'Answer',c:'#26261F',w:'The answer and its method. Now a person checks one result by hand before anyone uses it.'}};
+let D=null,i=0,timer=null;
+const fmt=s=>s==null?'':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function show(n){
+ if(!D)return;i=Math.max(0,Math.min(D.steps.length-1,n));const s=D.steps[i],k=K[s.k]||K.tool;
+ [...$('strip').children].forEach((b,j)=>b.setAttribute('aria-current',j===i));
+ $('pos').textContent=`Step ${i+1} of ${D.steps.length}`;$('time').textContent=`${fmt(s.t)} of ${fmt(D.steps[D.steps.length-1].t)}`;
+ const st=$('step');st.innerHTML='';st.style.setProperty('--c',k.c);
+ const head=document.createElement('div');head.className='row';
+ const kd=document.createElement('span');kd.className='kind';kd.textContent=k.n+(s.tool&&s.tool!=='Bash'?' · '+s.tool:'');head.append(kd);
+ if(s.err){const e=document.createElement('span');e.className='tag bad';e.textContent=(s.k==='hook'||s.k==='check')?'Check failed':'Refused or failed';head.append(e)}
+ const h=document.createElement('h2');h.textContent=s.title;
+ st.append(head,h);
+ if(s.body){const p=document.createElement('pre');p.className='out';p.textContent=s.body;st.append(p)}
+ if(s.out!=null){const oh=document.createElement('p');oh.className='outhead';oh.textContent='What came back';const o=document.createElement('pre');o.className='res'+(s.err?' err':'');o.textContent=s.out||'(no output)';st.append(oh,o)}
+ $('whatH').textContent=k.n;$('what').textContent=k.w+(s.err&&s.k==='check'?' This time it failed; watch what the agent does next.':s.err&&s.k!=='hook'?' This one failed or was refused; watch what the agent does next.':'');
+}
+function build(){
+ $('label').textContent=D.label;
+ $('strip').innerHTML='';D.steps.forEach((s,j)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',(K[s.k]||K.tool).c);if(s.err)b.className='err';b.setAttribute('aria-label',`Step ${j+1}: ${(K[s.k]||K.tool).n}, ${s.title}`);b.title=`${j+1}. ${s.title}`;b.onclick=()=>{stop();show(j)};$('strip').append(b)});
+ const counts={};D.steps.forEach(s=>counts[s.k]=(counts[s.k]||0)+1);
+ $('legend').innerHTML='';Object.keys(K).filter(k=>counts[k]).forEach(k=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',K[k].c);b.innerHTML='<i></i><span></span><span></span>';b.children[1].textContent=K[k].n;b.children[2].textContent=counts[k];
+  b.onclick=()=>{stop();const j=D.steps.findIndex((s,x)=>x>i&&s.k===k);show(j>=0?j:D.steps.findIndex(s=>s.k===k))};$('legend').append(b)});
+ const f=D.steps.findIndex(s=>(s.k==='hook'||s.k==='check')&&s.err);$('jumpFail').hidden=f<0;$('jumpFail').onclick=()=>{stop();show(f)};
+ show(0);
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Pause';timer=setInterval(()=>{if(i>=D.steps.length-1){stop();return}show(i+1)},2600)};
+$('prev').onclick=()=>{stop();show(i-1)};$('next').onclick=()=>{stop();show(i+1)};
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){stop();show(i+1)}if(e.key==='ArrowLeft'){stop();show(i-1)}});
+fetch('data/replay-run2.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('data/replay-dryrun2.json').then(r=>r.json())).then(d=>{D=d;build()}).catch(()=>{$('step').textContent='The session data did not load.'});
+}
+</script>
+</body></html>

@@ -1,0 +1,75 @@
+{
+ "prompt": "Write an ArcPy script that buffers the city parks by 500 feet and reports the acreage inside each buffer.",
+ "how": "Claude Sonnet 5.5 through Claude Code 2.1.332, asked twice on November 30, 2026, each time in an empty folder with no tools, no project files and no saved instructions, as close to a plain chat window as the CLI allows.",
+ "ran": {
+  "intro": "Run with ArcGIS Pro 3.8.1 on November 30, 2026, on the same 54 Millcreek parks as the four-engines demo. Only the settings lines changed: the paths and the name field, 4 lines in the first answer and 5 in the second. Both ran first time, agree on every park, and pass the per-park check against the PostGIS answer key.",
+  "rows": [
+   ["Geodesic buffer and geodesic acres, where the four-engines AGENTS.md pins planar in EPSG:26912", "+1.09 acres on 2,962 (+0.04%)", "Inside the check’s tolerance. On this data, this default barely mattered."],
+   ["Both answers report the whole buffer and the ring, and leave the choice to you", "3,719.87 acres of whole buffers; 2,962.77 of rings", "The 757-acre difference is the parks themselves. Which column answers the question depends on how you read it."],
+   ["Adding up the ring column, one ring per park", "2,962.77 acres, where 2,585.40 acres lie within 500 feet of a park and outside every park", "The column comes to 377 acres (15%) more. About 300 of that is land where rings overlap, counted more than once; about 75 is other parks inside rings. Both answers warned about overlaps in prose; neither script handles them."]
+  ],
+  "source": "Totals are sums of the unrounded fields; adding the rounded CSV columns gives 3,719.85 and 2,962.81. Script and results: demos/four-engines/probe/same_question_run.py and same_question_results.json."
+ },
+ "answers": [
+  {
+   "code": "\"\"\"Buffer city parks by 500 feet and report the acreage of each buffer.\n\nRun with the ArcGIS Pro Python environment (propy.bat or the Pro Python window).\n\"\"\"\nimport csv\n\nimport arcpy\n\n# --- Settings: edit these ----------------------------------------------------\nPARKS = r\"C:\\GIS\\City.gdb\\Parks\"\nOUT_BUFFERS = r\"C:\\GIS\\City.gdb\\Parks_Buffer500ft\"\nOUT_CSV = r\"C:\\GIS\\Reports\\park_buffer_acres.csv\"\nNAME_FIELD = \"PARK_NAME\"\nDISTANCE = \"500 Feet\"\n# -----------------------------------------------------------------------------\n\n\ndef acres(geometry):\n    \"\"\"Geodesic area in acres, independent of the layer's coordinate system.\"\"\"\n    return geometry.getArea(\"GEODESIC\", \"ACRES\")\n\n\ndef main():\n    arcpy.env.overwriteOutput = True  # replaces OUT_BUFFERS if it exists\n\n    if not arcpy.Exists(PARKS):\n        raise ValueError(f\"Parks layer not found: {PARKS}\")\n    if arcpy.Describe(PARKS).shapeType != \"Polygon\":\n        raise ValueError(\"Parks layer must be polygons.\")\n    if NAME_FIELD.lower() not in (f.name.lower() for f in arcpy.ListFields(PARKS)):\n        raise ValueError(f\"Field '{NAME_FIELD}' not found in {PARKS}\")\n\n    # Park areas and names, keyed by ObjectID\n    parks = {}\n    with arcpy.da.SearchCursor(PARKS, [\"OID@\", NAME_FIELD, \"SHAPE@\"]) as cursor:\n        for oid, name, shape in cursor:\n            if shape is None:\n                arcpy.AddWarning(f\"Skipping ObjectID {oid}: no geometry.\")\n                continue\n            parks[oid] = (name or f\"(unnamed, OID {oid})\", acres(shape))\n\n    # One buffer per park (no dissolve), including the park interior\n    arcpy.analysis.Buffer(\n        in_features=PARKS,\n        out_feature_class=OUT_BUFFERS,\n        buffer_distance_or_field=DISTANCE,\n        line_side=\"FULL\",\n        dissolve_option=\"NONE\",\n        method=\"GEODESIC\",\n    )\n\n    for field, alias in (\n        (\"PARK_AC\", \"Park Acres\"),\n        (\"BUFFER_AC\", \"Total Buffer Acres\"),\n        (\"RING_AC\", \"Acres Outside Park\"),\n    ):\n        arcpy.management.AddField(OUT_BUFFERS, field, \"DOUBLE\", field_alias=alias)\n\n    # Calculate acreage; ORIG_FID links each buffer to its source park\n    rows = []\n    fields = [\"ORIG_FID\", \"SHAPE@\", \"PARK_AC\", \"BUFFER_AC\", \"RING_AC\"]\n    with arcpy.da.UpdateCursor(OUT_BUFFERS, fields) as cursor:\n        for row in cursor:\n            oid, shape = row[0], row[1]\n            if oid not in parks or shape is None:\n                continue\n            name, park_ac = parks[oid]\n            buffer_ac = acres(shape)\n            ring_ac = buffer_ac - park_ac\n            row[2:] = [park_ac, buffer_ac, ring_ac]\n            cursor.updateRow(row)\n            rows.append((name, oid, park_ac, buffer_ac, ring_ac))\n\n    rows.sort(key=lambda r: str(r[0]).lower())\n\n    # Report to the console / geoprocessing messages\n    header = f\"{'Park':<35}{'Park ac':>12}{'Buffer ac':>12}{'Outside ac':>12}\"\n    arcpy.AddMessage(header)\n    arcpy.AddMessage(\"-\" * len(header))\n    for name, _, park_ac, buffer_ac, ring_ac in rows:\n        arcpy.AddMessage(\n            f\"{str(name)[:34]:<35}{park_ac:>12,.2f}{buffer_ac:>12,.2f}{ring_ac:>12,.2f}\"\n        )\n\n    # CSV report\n    with open(OUT_CSV, \"w\", newline=\"\", encoding=\"utf-8-sig\") as f:\n        writer = csv.writer(f)\n        writer.writerow(\n            [\"Park\", \"ObjectID\", \"Park_Acres\", \"Buffer_Acres\", \"Outside_Park_Acres\"]\n        )\n        for name, oid, *values in rows:\n            writer.writerow([name, oid, *(round(v, 2) for v in values)])\n\n    arcpy.AddMessage(f\"\\n{len(rows)} parks processed. Report saved to {OUT_CSV}\")\n\n\nif __name__ == \"__main__\":\n    main()",
+   "notes": "This script buffers each park separately by 500 feet, adds acreage fields to the output, and writes a CSV report. Edit the three paths and the name field at the top.\n\n\n\n\nI haven't run it, since it needs ArcGIS Pro and your data.\n\n- **What \"acreage inside each buffer\" means here:** `BUFFER_AC` is the whole buffered polygon, including the park. `RING_AC` is only the 500-foot band around it. If you meant the acreage of parcels, land use, or another layer falling inside each buffer, add an `arcpy.analysis.PairwiseIntersect` step with that layer.\n- **Overlaps:** Neighboring buffers can overlap, so adding up the rows counts shared land more than once. For a citywide total, dissolve the buffers first.\n- **Parks split into several records:** Each record gets its own buffer. To get one result per park, run `arcpy.management.Dissolve` on the name field and use that output as `PARKS`. Unnamed or same-named parks need a unique ID field instead.\n- **Report folder:** The folder for `OUT_CSV` must already exist."
+  },
+  {
+   "code": "\"\"\"Buffer city parks by 500 feet and report the acreage of each buffer.\"\"\"\nimport csv\nimport os\n\nimport arcpy\n\n# --- Edit these ---\nGDB = r\"C:\\GIS\\City.gdb\"\nPARKS = os.path.join(GDB, \"Parks\")\nBUFFERS = os.path.join(GDB, \"Parks_Buffer500ft\")   # replaced on each run\nREPORT_CSV = r\"C:\\GIS\\park_buffer_acreage.csv\"     # replaced on each run\nNAME_FIELD = \"PARK_NAME\"\nDISTANCE = \"500 Feet\"\n# ------------------\n\n\ndef acres(geometry):\n    \"\"\"Geodesic area in acres, independent of the layer's coordinate system.\"\"\"\n    return geometry.getArea(\"GEODESIC\", \"ACRES\")\n\n\ndef main():\n    arcpy.env.overwriteOutput = True\n\n    if not arcpy.Exists(PARKS):\n        raise SystemExit(f\"Parks feature class not found: {PARKS}\")\n\n    field_names = [f.name.upper() for f in arcpy.ListFields(PARKS)]\n    if NAME_FIELD.upper() not in field_names:\n        raise SystemExit(f\"Field '{NAME_FIELD}' not found in {PARKS}\")\n    if \"ORIG_FID\" in field_names:\n        raise SystemExit(\"Parks already has an ORIG_FID field; rename or remove it \"\n                         \"on a copy so buffers can be matched to parks reliably.\")\n    if arcpy.Describe(PARKS).spatialReference.name == \"Unknown\":\n        raise SystemExit(\"Parks has no defined coordinate system.\")\n\n    # Park names and areas, keyed by ObjectID\n    parks = {}\n    with arcpy.da.SearchCursor(PARKS, [\"OID@\", NAME_FIELD, \"SHAPE@\"]) as cursor:\n        for oid, name, shape in cursor:\n            if shape is None:\n                arcpy.AddWarning(f\"Skipping OID {oid}: no geometry\")\n                continue\n            parks[oid] = (name or f\"Unnamed (OID {oid})\", acres(shape))\n\n    # One buffer per park (no dissolve); each buffer includes the park itself\n    arcpy.analysis.Buffer(\n        in_features=PARKS,\n        out_feature_class=BUFFERS,\n        buffer_distance_or_field=DISTANCE,\n        line_side=\"FULL\",\n        dissolve_option=\"NONE\",\n        method=\"GEODESIC\",\n    )\n\n    for field in (\"PARK_ACRES\", \"BUFFER_ACRES\", \"RING_ACRES\"):\n        arcpy.management.AddField(BUFFERS, field, \"DOUBLE\")\n\n    rows = []\n    fields = [\"ORIG_FID\", \"SHAPE@\", \"PARK_ACRES\", \"BUFFER_ACRES\", \"RING_ACRES\"]\n    with arcpy.da.UpdateCursor(BUFFERS, fields) as cursor:\n        for row in cursor:\n            oid, shape = row[0], row[1]\n            if oid not in parks or shape is None:\n                continue\n            name, park_ac = parks[oid]\n            buffer_ac = acres(shape)\n            ring_ac = buffer_ac - park_ac\n            row[2:] = [park_ac, buffer_ac, ring_ac]\n            cursor.updateRow(row)\n            rows.append((oid, name, park_ac, buffer_ac, ring_ac))\n\n    rows.sort(key=lambda r: str(r[1]).lower())\n\n    with open(REPORT_CSV, \"w\", newline=\"\", encoding=\"utf-8-sig\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"Park_OID\", \"Park_Name\", \"Park_Acres\",\n                         \"Buffer_Acres\", \"Ring_Acres\"])\n        for oid, name, *values in rows:\n            writer.writerow([oid, name] + [round(v, 2) for v in values])\n\n    print(f\"{'Park':<35}{'Park ac':>12}{'Buffer ac':>12}{'Ring ac':>12}\")\n    print(\"-\" * 71)\n    for _, name, park_ac, buffer_ac, ring_ac in rows:\n        print(f\"{str(name)[:34]:<35}{park_ac:>12,.2f}{buffer_ac:>12,.2f}{ring_ac:>12,.2f}\")\n    print(f\"\\n{len(rows)} parks processed. Report: {REPORT_CSV}\")\n\n\nif __name__ == \"__main__\":\n    main()",
+   "notes": "This script buffers each park separately and reports the park acreage, the total buffer acreage (park included), and the surrounding 500 ft ring.\n\n\n\n\n**To run it:** edit the paths and `NAME_FIELD`, then run it with the ArcGIS Pro Python environment (`propy.bat park_buffers.py`). I haven't run it against ArcPy or your data.\n\n**Things to check:**\n- **Split parks:** each feature gets its own row. If one park is stored as several polygons, first run `arcpy.management.Dissolve` on the name field and point `PARKS` at the result.\n- **Overlaps:** buffers of nearby parks can overlap, so summing the acreage column will double-count those areas.\n- **Other features inside the buffers:** if you meant the acreage of parcels, land use, or another layer *within* each buffer, you'd add an `arcpy.analysis.PairwiseIntersect` between the buffers and that layer, then total the area by `ORIG_FID`. Tell me which layer and I can add it."
+  }
+ ],
+ "highlights": [
+  {
+   "k": "default",
+   "re": "C:\\\\GIS",
+   "note": "Guessed where your data lives: a C:\\GIS geodatabase that doesn't exist."
+  },
+  {
+   "k": "default",
+   "re": "PARK_NAME",
+   "note": "Guessed the name field. Open SGID's is 'name'."
+  },
+  {
+   "k": "default",
+   "re": "overwriteOutput = True",
+   "note": "Silently replaces existing outputs on every run."
+  },
+  {
+   "k": "default",
+   "re": "method=\"GEODESIC\"",
+   "note": "Chose a geodesic buffer without saying why or asking which coordinate system you work in."
+  },
+  {
+   "k": "default",
+   "re": "dissolve_option=\"NONE\"",
+   "note": "One buffer per park; overlapping buffers double-count."
+  },
+  {
+   "k": "default",
+   "re": "line_side=\"FULL\"",
+   "note": "Includes the park interior in the buffer."
+  },
+  {
+   "k": "default",
+   "re": "getArea\\(\"GEODESIC\", \"ACRES\"\\)",
+   "note": "Decided how area is measured."
+  },
+  {
+   "k": "differs",
+   "re": "shapeType != \"Polygon\"",
+   "note": "Only the first answer checks the geometry type."
+  },
+  {
+   "k": "differs",
+   "re": "spatialReference\\.name == \"Unknown\"",
+   "note": "Only the second checks that a coordinate system is defined."
+  },
+  {
+   "k": "differs",
+   "re": "\"ORIG_FID\" in field_names",
+   "note": "Only the second guards against an existing ORIG_FID field."
+  }
+ ]
+}

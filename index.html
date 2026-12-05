@@ -1,0 +1,1659 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<title>From Chat Window to Agent</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a field-guide scroll in five acts; a contour-map hero, then numbered acts with one interactive instrument each. */
+:root{
+  /* Day 9 of the 2026 30 Day Map Challenge, "Urban and rural": the salt and juniper split poster.
+     Light mode is the salt (urban) field with its red-earth accent and water tint for the hero;
+     dark mode is the juniper (rural) field with its straw-gold accent. */
+  --bg:#ECE6D9; --surface:#F6F2EA; --surface-2:#E2DACA; --ink:#26261F; --muted:#5C5A50; --line:#D2CAB9;
+  --accent:#A33D27; --accent-soft:rgba(163,61,39,.10); --on-accent:#FFFFFF; --cool:#2F5E4A; --cool-soft:rgba(47,94,74,.10);
+  --good:#2F5E4A; --bad:#9E3B2E;
+  --hero-bg:#C6D3D1; --hero-ink:#26261F; --hero-muted:#3E4A45; --hero-accent:#2E4136; --hero-note:rgba(246,242,234,.6); --hero-note-line:#A9BAB6;
+  --contour:rgba(46,65,54,.22); --contour-hi:rgba(176,67,43,.40);
+  --code-bg:#27382E; --code-ink:#EFE8D6; --code-dim:#B4BBA9; --code-key:#E2CF9A; --code-hl:rgba(226,207,154,.18);
+  --display:'Mona Sans', 'Segoe UI', Arial, sans-serif; --mono:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#2E4136; --surface:#36493E; --surface-2:#3A4D42; --ink:#EFE8D6; --muted:#B4BBA9; --line:#4A5C50;
+  --accent:#E2CF9A; --accent-soft:rgba(226,207,154,.14); --on-accent:#2E4136; --cool:#A9CBB8; --cool-soft:rgba(169,203,184,.12);
+  --good:#A9CBB8; --bad:#E8A27C;
+  --hero-bg:#27382E; --hero-ink:#EFE8D6; --hero-muted:#B4BBA9; --hero-accent:#E2CF9A; --hero-note:rgba(239,232,214,.06); --hero-note-line:#4A5C50;
+  --contour:rgba(169,203,184,.24); --contour-hi:rgba(226,207,154,.42); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#2E4136; --surface:#36493E; --surface-2:#3A4D42; --ink:#EFE8D6; --muted:#B4BBA9; --line:#4A5C50;
+  --accent:#E2CF9A; --accent-soft:rgba(226,207,154,.14); --on-accent:#2E4136; --cool:#A9CBB8; --cool-soft:rgba(169,203,184,.12);
+  --good:#A9CBB8; --bad:#E8A27C;
+  --hero-bg:#27382E; --hero-ink:#EFE8D6; --hero-muted:#B4BBA9; --hero-accent:#E2CF9A; --hero-note:rgba(239,232,214,.06); --hero-note-line:#4A5C50;
+  --contour:rgba(169,203,184,.24); --contour-hi:rgba(226,207,154,.42); color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--cool);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+.prose{max-width:66ch}
+code,.mono{font-family:var(--mono);font-size:.9em}
+
+/* hero */
+.hero{position:relative;background:var(--hero-bg);color:var(--hero-ink);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;padding-block:72px 56px;display:grid;gap:22px}
+.hero h1{font-size:clamp(40px,7.4vw,88px);line-height:1;font-weight:750;letter-spacing:-.025em;max-width:12ch}
+.hero .lede{font-size:clamp(18px,2.1vw,22px);color:var(--hero-ink);max-width:52ch;opacity:.92}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:13px;color:var(--hero-muted)}
+.hero .eyebrow{color:var(--hero-accent)}
+.scalebar{display:flex;align-items:flex-end;gap:0;font-family:var(--mono);font-size:11px;color:var(--hero-muted)}
+.scalebar span{display:block;width:60px;height:6px;border:1px solid var(--hero-muted);border-top:none}
+.scalebar span:nth-child(odd){background:var(--hero-muted)}
+.note{background:var(--hero-note);border:1px solid var(--hero-note-line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--hero-ink);max-width:70ch}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.nav a{flex:none;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:999px;border:1px solid transparent}
+.nav a:hover,.nav a.on{color:var(--ink);border-color:var(--line);background:var(--surface)}
+.nav b{color:var(--accent);font-weight:600;margin-right:4px}
+
+/* acts */
+.act{padding-block:72px 24px;border-bottom:1px solid var(--line)}
+.act-head{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:end;margin-bottom:28px}
+.act-num{font-family:var(--display);font-weight:700;font-size:88px;line-height:.8;color:var(--accent);letter-spacing:-.04em}
+.act-head h2{font-size:clamp(30px,4.2vw,46px);line-height:1.04;letter-spacing:-.02em;font-weight:700}
+.act-head p{grid-column:2;color:var(--muted);max-width:60ch}
+.block{padding-block:28px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.block>*{min-width:0}
+.block h3{font-size:24px;font-weight:750;letter-spacing:-.01em}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.act-num{font-size:60px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;cursor:pointer;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{font:inherit;font-size:14px;cursor:pointer;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.cool{background:var(--cool-soft);color:var(--cool)}
+.tag.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+
+/* hook strip */
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.strip img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--surface-2)}
+@media (max-width:640px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* timeline */
+.tl-wrap{overflow-x:auto}
+.tl{position:relative;min-width:720px;height:160px;margin-top:6px}
+.tl .era{position:absolute;top:56px;height:10px;border-radius:5px}
+.tl .era.chat{background:var(--cool-soft);border:1px solid var(--cool)}
+.tl .era.agent{background:var(--accent-soft);border:1px solid var(--accent)}
+.tl .eralabel{position:absolute;top:26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.tl .year{position:absolute;top:128px;font-family:var(--mono);font-size:12px;color:var(--muted);transform:translateX(-50%)}
+.tl .tick{position:absolute;top:50px;width:1px;height:22px;background:var(--line)}
+.tl button.ev{position:absolute;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:3px solid var(--surface);background:var(--cool);cursor:pointer;padding:0}
+.tl .stem{position:absolute;width:1px;background:var(--muted);opacity:.6}
+.tl-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);margin:4px 0 10px}
+.tl-legend span{display:inline-flex;gap:6px;align-items:center}
+.tl-legend b{width:14px;height:14px;border-radius:50%;display:inline-block}
+.tl button.ev.agent{background:var(--accent)}
+.tl button.ev.city{background:var(--good)}
+.tl button.ev[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.15)}
+.tl-detail{display:grid;grid-template-columns:auto 1fr auto;gap:6px 18px;align-items:start}
+.tl-detail .when{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.tl-detail h4{margin:0;font-size:22px}
+.tl-nav{display:flex;gap:8px}
+@media (max-width:640px){.tl-detail{grid-template-columns:minmax(0,1fr)}}
+
+/* loop */
+.loop{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:center}
+@media (max-width:720px){.loop{grid-template-columns:minmax(0,1fr)}}
+.loop ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.loop li{counter-increment:s;display:flex;gap:12px;align-items:baseline;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);transition:background .3s,border-color .3s}
+.loop li::before{content:counter(s);font-family:var(--mono);font-weight:600;color:var(--accent);width:14px}
+.loop li.on{border-color:var(--accent);background:var(--accent-soft)}
+.loop li.gate{border-style:dashed}
+.ring{width:100%;max-width:260px;height:auto;color:var(--ink)}
+
+/* splat + gallery */
+.video{width:100%;border-radius:var(--r);border:1px solid var(--line);background:var(--code-bg);display:block;aspect-ratio:16/9;object-fit:cover}
+.gallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.gallery figure{margin:0}
+.gallery img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.gallery figcaption{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+@media (max-width:820px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* harness parts */
+.hn-out{display:grid;gap:8px;margin-top:14px}
+.hn-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.hn-row b{font-size:15px}
+.hn-row p{font-size:15px}
+.hn-row.off{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.hn-sum{font-weight:700;margin-top:4px}
+@media (max-width:560px){.hn-row{grid-template-columns:minmax(0,1fr)}}
+
+/* harness chooser */
+.hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.hz{grid-template-columns:minmax(0,1fr)}}
+.hz ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14.5px;color:var(--muted)}
+
+/* code */
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow-x:auto;font-family:var(--mono);font-size:14px;line-height:1.6;padding:14px 0}
+.code .ln{display:grid;grid-template-columns:38px minmax(0,1fr);width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:1px 16px 1px 0;cursor:pointer;white-space:pre}
+.code .ln .no{color:var(--code-dim);text-align:right;padding-right:12px;user-select:none}
+.code .ln.has{border-left:3px solid rgba(226,207,154,.45)}
+.code .ln.has .t{text-decoration:underline dotted rgba(226,207,154,.7);text-underline-offset:4px}
+.code .ln.has:hover,.code .ln.has:focus-visible{background:rgba(255,255,255,.07);border-left-color:var(--code-key);outline:none}
+.code .ln.has:focus-visible{box-shadow:inset 0 0 0 2px var(--code-key)}
+.code .ln.sel{background:var(--code-hl);border-left-color:var(--accent)}
+.code .k{color:var(--code-key)} .code .d{color:var(--code-dim)}
+.code .ln.dim{opacity:.62}
+.code .ln.mark{background:var(--code-hl)}
+.files{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.files{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.annot h4{margin:4px 0 8px;font-size:20px}
+
+/* trigger tester */
+.tt-ex{display:flex;flex-wrap:wrap;gap:8px}
+.tt-ex .chip{text-align:left;border-radius:10px}
+.tt-res{display:grid;gap:10px}
+.tt-skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.tt-skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tt-skill{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.tt-skill.load{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.tt-skill .tag{justify-self:start}
+
+/* eight maps */
+.maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+@media (max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.thumb{cursor:pointer;padding:0;border:2px solid transparent;border-radius:8px;background:none;display:grid;gap:4px;text-align:left;font:inherit;color:var(--ink)}
+.thumb img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.thumb span{font-family:var(--mono);font-size:12px}
+.thumb[aria-pressed="true"]{border-color:var(--accent)}
+.mapview{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px}
+.mapview img{width:100%;border-radius:8px;border:1px solid var(--line)}
+@media (max-width:480px){.mapview{grid-template-columns:minmax(0,1fr)}}
+.rw{display:grid;gap:10px}
+.rw p{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:baseline}
+
+/* pipeline + pattern */
+.figure-scroll{overflow-x:auto}
+svg.diagram{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+svg.diagram .node rect{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+svg.diagram .node.gated rect{stroke:var(--accent);stroke-width:2;fill:var(--accent-soft)}
+svg.diagram text{font-family:var(--display);fill:currentColor}
+svg.diagram .lbl{font-size:12px;fill:var(--muted)}
+svg.diagram .nt{font-size:15px;font-weight:700}
+svg.diagram .nn{font-family:var(--mono);font-size:12px;fill:var(--accent)}
+svg.diagram .edge{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg.diagram .gate{stroke:var(--accent);stroke-dasharray:5 4;fill:none;stroke-width:1.5}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:st}
+.steps li{counter-increment:st;font-size:14.5px;line-height:1.45;display:grid;gap:4px;align-content:start}
+.steps li::before{content:counter(st);font-family:var(--mono);font-weight:600;font-size:12px;color:var(--accent)}
+@media (max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.everyrun{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:34px;line-height:1;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stats{display:flex;flex-wrap:wrap;gap:18px 36px}
+
+/* checklist */
+.check{display:grid;gap:8px}
+.check label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+.meter{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.copybox{display:grid;gap:8px}
+.copybox textarea{width:100%;min-height:118px;font-family:var(--mono);font-size:13px;line-height:1.5;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toast{font-size:13px;color:var(--good)}
+
+/* city */
+.lanes{display:grid;border-top:1px solid var(--line)}
+.lanes div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lanes b{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--cool);padding-top:3px}
+@media (max-width:520px){.lanes div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.cards3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:8px;align-content:start}
+.card h4{margin:0;font-size:19px}
+.card .tag{justify-self:start}
+.shot{width:100%;border-radius:var(--r);border:1px solid var(--line)}
+
+
+/* quake map */
+.qk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.qk{grid-template-columns:minmax(0,1fr)}}
+.qk-map{position:relative;padding:12px}
+.qk-map > svg{display:block;width:100%;height:auto;color:var(--ink)}
+.qk-legend svg{flex:none;color:var(--ink)}
+.qk-side{display:grid;gap:14px}
+.qk-side input[type=range]{width:100%;accent-color:var(--accent)}
+.qk-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:8px 10px;border-radius:8px;max-width:240px;transform:translate(-50%,calc(-100% - 12px))}
+.qk-dot{cursor:pointer;transition:opacity .25s}
+.qk-dot:focus{outline:none}
+.qk-dot:focus-visible{stroke:var(--ink);stroke-width:2.5}
+
+
+/* engineers, beyond, context */
+.dhh{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.dhh li{display:grid;gap:4px;align-content:start;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.dhh li span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dhh li p{font-size:14.5px}
+.dhh li.warn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:520px){.vs{grid-template-columns:minmax(0,1fr)}}
+.bz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.bz-grid{grid-template-columns:minmax(0,1fr)}}
+.cw-bar{display:flex;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+.cw-bar i{display:block;height:100%;transition:flex-basis .35s ease}
+.cw-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted)}
+.cw-legend span{display:inline-flex;gap:6px;align-items:center}
+.cw-legend b{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.cw{grid-template-columns:minmax(0,1fr)}}
+.cw-controls{display:grid;gap:10px}
+.cw-controls input[type=range]{width:100%;accent-color:var(--accent)}
+.warnline{font-size:14px;color:var(--bad);min-height:1.4em}
+
+/* responsibility */
+.vq{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:20px;align-items:start}
+@media (max-width:820px){.vq{grid-template-columns:minmax(0,1fr)}}
+.vq-list{display:grid;gap:6px}
+.vq-q{font:inherit;text-align:left;cursor:pointer;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600}
+.vq-q[aria-pressed="true"]{border-color:var(--cool);background:var(--cool-soft)}
+.vq-a h4{margin:4px 0 10px;font-size:22px}
+.vq-a ul{margin:8px 0;padding-left:20px;display:grid;gap:6px}
+.vq-a .src{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin-top:10px}
+.fourd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.fourd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.fourd{grid-template-columns:minmax(0,1fr)}}
+.fourd .card b{font-size:40px;line-height:1;font-weight:900;color:var(--cool)}
+
+/* starter */
+pre.tpl{margin:0;max-width:100%;background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.55;white-space:pre}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}.tbl th,.tbl td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.tbl th{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.tbl td.n{font-family:var(--mono);white-space:nowrap}.tbl code,.cmd{font-family:var(--mono);font-size:13px}
+.steps.list{grid-template-columns:minmax(0,1fr);gap:10px}.steps.list li{font-size:15.5px}
+a.card{text-decoration:none;color:inherit}a.card:hover{border-color:var(--accent)}
+.pending{border:2px dashed var(--accent);border-radius:var(--r);padding:28px;display:grid;gap:6px;place-content:center;text-align:center;min-height:220px;background:var(--accent-soft)}
+.kit{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px;align-content:start}
+.kit .row{min-height:38px}
+.qk-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--muted);margin-top:8px}
+.qk-legend span{display:inline-flex;gap:6px;align-items:center}
+.vidbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.res{grid-template-columns:minmax(0,1fr)}}
+.res ul{margin:6px 0 0;padding-left:18px;display:grid;gap:5px;font-size:15px}
+footer{padding-block:40px 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:grid;gap:10px}
+</style>
+
+<header class="hero" id="top">
+  <canvas id="contours" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="eyebrow">UGRC GISAC Innovation Subcommittee · December 15, 2026</p>
+    <h1>From chat window to agent</h1>
+    <p class="lede">A field guide to working with AI agents on GIS data: how the tools work, one run from question to checked answer, five habits that keep the work honest, and how to start your first session.</p>
+    <div class="meta"><span>Brian Busch, GISP · City of Millcreek, Utah</span><span>40.69° N, 111.87° W</span></div>
+    <div class="scalebar" aria-hidden="true"><span></span><span></span><span></span><span></span><em style="font-style:normal;margin-left:8px">0 · 1 · 2 · 3 · 4 years of change</em></div>
+    <p class="note"><b>Personal notes, not City of Millcreek or UGRC guidance.</b> The map challenge work used public data and personal accounts. Vendor details come from each vendor’s public pages as of November 25, 2026.</p>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#act1"><b>1</b>What changed</a>
+    <a href="#act2"><b>2</b>How it works</a>
+    <a href="#run"><b>3</b>One run</a>
+    <a href="#act3"><b>4</b>Five habits</a>
+    <a href="#act4"><b>5</b>At work</a>
+    <a href="#act5"><b>6</b>Responsibility</a>
+    <a href="#start"><b>7</b>First session</a>
+    <a href="#lab">Lab</a>
+    <a href="#resources">Resources</a>
+  </div>
+</nav>
+
+<main>
+<!-- ACT 1 -->
+<section class="act" id="act1"><div class="wrap">
+  <div class="act-head"><span class="act-num">1</span><h2>What changed</h2><p>In four years, AI went from a chat window you pasted code out of to agents that plan, write, run and fix their own work.</p></div>
+
+  <div class="block">
+    <p class="eyebrow">The hook · Day 10 of the #30DayMapChallenge</p>
+    <h3>One brief. Eight models. No follow-up.</h3>
+    <p class="prose muted">Eight models got the same brief, thirty minutes and one message. All eight came back looking finished. Habit 2, in Act 4, shows what checking each one turned up.</p>
+    <div class="strip" id="hookStrip"></div>
+  </div>
+
+  <div class="block">
+    <h3>Four years on one timeline</h3>
+    <p class="prose muted">Click a point. Dots are placed to scale by date; close dates sit on a second row.</p>
+    <div class="panel">
+      <div class="tl-legend" aria-hidden="true"><span><b style="background:var(--cool)"></b>Chat-window era</span><span><b style="background:var(--accent)"></b>Agent era</span><span><b style="background:var(--good)"></b>At the City of Millcreek</span></div>
+      <div class="tl-wrap"><div class="tl" id="tl" role="group" aria-label="Timeline of AI coding milestones"></div></div>
+      <div class="tl-detail" id="tlDetail" aria-live="polite"></div>
+    </div>
+    <p class="small">METR measures the length of software tasks a model completes half the time, not GIS tasks. Since 2024 that has doubled roughly every 3 to 4 months; over 2019 to 2025, about every 7 (<a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/">METR, January 2026</a>).</p>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow">Outside GIS</p>
+    <h3>Software engineers changed their minds</h3>
+    <p class="prose muted">DHH, who created Ruby on Rails, was a loud skeptic. On the <a href="https://lexfridman.com/dhh-2-transcript/">Lex Fridman Podcast #501</a> (August 2026) he walked through how that changed. One experienced engineer’s account at a small company, paraphrased.</p>
+    <ol class="dhh" id="dhhSteps" aria-label="DHH on AI coding"></ol>
+    <p class="small">Paraphrased from the transcript; timestamps approximate.</p>
+    <div class="vs">
+      <div class="card"><span class="tag bad">Vibe coding</span><h4>Never reading the code</h4><p class="small">Fine for a throwaway prototype. Risky for anything people depend on.</p></div>
+      <div class="card"><span class="tag good">Agentic engineering</span><h4>Directing and reviewing agents</h4><p class="small">You set the architecture and the rules, the agents write, and you read what matters. This is the job now.</p></div>
+    </div>
+    <p class="small">Martin Fowler names November 2025 the <a href="https://martinfowler.com/bliki/NovemberInflection.html">“November inflection.”</a></p>
+  </div>
+
+  <div class="block">
+    <h3>Not just GIS, and not just developers</h3>
+    <div class="bz-grid" id="bzGrid"></div>
+    <p class="small">Vendor-published examples, not independent evaluations. The habits in Act 4 transfer to all of them.</p>
+  </div>
+
+  <div class="block">
+    <h3>You were the loop. Now you’re the gate.</h3>
+    <div class="chips" role="group" aria-label="Choose an era">
+      <button class="chip" type="button" id="era2023" aria-pressed="false">2023: chat window</button>
+      <button class="chip" type="button" id="era2026" aria-pressed="true">2026: agent</button>
+      <button class="chip" type="button" id="loopPause" style="margin-left:auto">Pause steps</button>
+    </div>
+    <div class="panel loop">
+      <ol id="loopSteps"></ol>
+      <svg class="ring" viewBox="0 0 240 240" role="img" aria-label="A loop of steps with a gate where a person approves the work">
+        <circle cx="120" cy="120" r="88" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="10"/>
+        <circle id="ringArc" cx="120" cy="120" r="88" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 553" transform="rotate(-90 120 120)"/>
+        <text id="ringWho" x="120" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">The agent</text>
+        <text id="ringSub" x="120" y="138" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity=".65">runs the loop</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="block">
+    <p class="eyebrow">What it makes possible</p>
+    <h3>The Subway, rebuilt from 80 seconds of GoPro video</h3>
+    <video class="video" id="splatVid" src="media/splat-walk.mp4" poster="media/splat-walk-still.jpg" muted loop playsinline controls aria-label="First-person walk through a Gaussian splat of the Subway in Zion National Park"></video>
+    <div class="vidbar"><button class="btn ghost" type="button" id="splatBtn" aria-controls="splatVid">Play video</button><span class="small">Silent, 80 seconds, loops.</span></div>
+    <p class="prose muted">COLMAP finds the camera positions, Brush trains 986,045 Gaussian splats, and a web viewer lets you walk through it. A few more of this year’s maps, all from public data:</p>
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <div class="block">
+    <h3>Mini Worlds: cities painted tile by tile</h3>
+    <p class="prose muted">Two personal projects after <a href="https://marceloeduardo.com/tiny-city-workflow.html">Marcelo Eduardo’s Mini World workflow</a>: Google’s photorealistic 3D tiles rendered with one fixed isometric camera, each square repainted by an image model, and the squares stitched into a web map.</p>
+    <div class="grid2">
+      <figure style="margin:0;display:grid;gap:8px"><img class="shot" src="media/slc-temple.webp" alt="Tiny Salt Lake City: Temple Square repainted as an isometric illustration from Google 3D tiles"><figcaption class="small"><b>Tiny Salt Lake City</b>, painted with Codex. The county is about 20,838 squares, so the repo’s AGENTS.md is written for helpers: point your own coding agent at it and paint a block. <a href="https://slc-miniworld.pages.dev">Open the map</a> · <a href="https://github.com/buschbrian/slc-miniworld">Repository</a></figcaption></figure>
+      <figure style="margin:0;display:grid;gap:8px"><img class="shot" src="media/pc-mainst.webp" alt="Tiny Park City: Historic Main Street repainted as a snowy winter scene from summer 3D tiles"><figcaption class="small"><b>Winter Park City</b>, painted with Antigravity. Summer 3D tiles become a winter town, with ski runs and lifts from OpenStreetMap. <a href="https://parkcity-miniworld.pages.dev">Open the map</a> · <a href="https://github.com/buschbrian/parkcity-miniworld">Repository</a></figcaption></figure>
+    </div>
+  </div>
+</div></section>
+
+<!-- ACT 2 -->
+<section class="act" id="act2"><div class="wrap">
+  <div class="act-head"><span class="act-num">2</span><h2>How it actually works</h2><p>What a harness adds to a model, where agents run, the three kinds of files that steer them, and how a skill decides when to load.</p></div>
+
+  <div class="block">
+    <p class="eyebrow">The word you’ll hear everywhere</p>
+    <h3>What an agent harness adds to a model</h3>
+    <p class="prose muted">On its own, a model predicts the next word. It can’t remember your last session, see your files, run anything or check its answer. Claude Code and Codex aren’t models; they’re harnesses, the software around a model that supplies those things. The same model can do noticeably better or worse in a different harness. Switch parts off to see what one GIS task loses.</p>
+    <div class="panel">
+      <p>Task: <b>“Buffer the city parks by 500 feet and report the acreage inside each buffer.”</b></p>
+      <div class="chips" id="hnParts" role="group" aria-label="Harness parts, pressed means on" style="margin-top:12px"></div>
+      <div class="hn-out" id="hnOut" aria-live="polite"></div>
+    </div>
+    <p class="small">Adapted from Nick Saraev, <a href="https://www.youtube.com/watch?v=lNum1UFDYn0">“AI Harness: An In-Depth Explanation”</a> (October 2026, 25 minutes); the GIS examples are mine. The loop a harness runs (think, call a tool, check it’s allowed, run it, read the result, repeat) is usually called ReAct, after <a href="https://arxiv.org/abs/2210.03629">Yao and others, 2022</a>.</p>
+  </div>
+
+  <div class="block">
+    <h3>Where the agents run</h3>
+    <p class="prose muted">There are hundreds of ways in. Pick the one that fits what you want; the habits carry across all of them.</p>
+    <div class="hz" id="hzList"></div>
+  </div>
+
+  <div class="block">
+    <h3>Several agents at once</h3>
+    <div class="grid2" style="align-items:start">
+      <img class="shot" src="media/herdr.webp" alt="Herdr in a terminal on a Linux machine: a sidebar of project spaces and agents marked idle or done, and a Claude session summarizing progress on a Park City 3D tile project">
+      <div style="display:grid;gap:12px">
+        <p><b>Herdr on my personal Linux machine.</b> Each project gets a space, each agent shows its state, and each task gets a tab.</p>
+        <p class="small">Here a Claude session has just checked where my Park City Mini World project stands: 115 of 220 3D tiles rendered with no QA flags, seven winter tiles painted, and the best next steps. Grok and Antigravity sessions sit beside it, because this is personal work on personal accounts. <a href="https://github.com/buschbrian/parkcity-miniworld">The Park City repository</a>.</p>
+        <p class="small">Sessions live on that machine, so I can close the laptop or reconnect over SSH and pick up where I left off. <a href="https://herdr.dev">herdr.dev</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>What’s actually in these files</h3>
+    <p class="prose muted">They’re plain text. Pick a file, then click or tab to an underlined line to see what it does.</p>
+    <div class="tabs" role="group" aria-label="File type" id="fileTabs"></div>
+    <div class="files">
+      <div class="code" id="fileCode" aria-label="File contents"></div>
+      <div class="panel annot" id="fileNote" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="block tt">
+    <h3>Will this skill load?</h3>
+    <p class="prose muted">A skill’s description is its trigger: the agent reads every description and loads only the best match, or none. Say you’re working in the Western Water Dashboard repository, an ArcGIS Maps SDK for JavaScript and Calcite app, where my ArcGIS skills, four in all, are installed. Pick a task.</p>
+    <div class="tt-ex" id="ttEx" role="group" aria-label="Example tasks"></div>
+    <div class="tt-res" id="ttRes" aria-live="polite"></div>
+    <p class="small">The outcomes are worked out by hand from each skill’s description; the model makes this call in a real session.</p>
+  </div>
+
+  <div class="block">
+    <h3>How I write my skills and keep them honest</h3>
+    <div class="cards3" style="grid-template-columns:repeat(5,minmax(0,1fr))" id="skillSteps"></div>
+  </div>
+
+  <div class="block">
+    <h3>Manage the context window</h3>
+    <p class="prose muted">The context window is a budget, and models get less sharp as it fills. Things load before you type a word. Play with a session below; the numbers are illustrative, not measured.</p>
+    <div class="panel" style="display:grid;gap:14px">
+      <div class="row" style="justify-content:space-between"><b id="cwUsed">0 of 200,000 tokens</b><span class="small" id="cwPct"></span></div>
+      <div class="cw-bar" id="cwBar" aria-hidden="true"></div>
+      <div class="cw-legend" id="cwLegend"></div>
+      <p class="warnline" id="cwWarn" aria-live="polite"></p>
+      <div class="cw">
+        <div class="cw-controls">
+          <div class="check">
+            <label for="cwLongMd"><input type="checkbox" id="cwLongMd"><span>A long CLAUDE.md (about 12,000 tokens instead of 2,000)</span></label>
+            <label for="cwPack"><input type="checkbox" id="cwPack"><span>A big skill pack: about 60k tokens of descriptions and tools (my real mistake)</span></label>
+          </div>
+          <label for="cwTurns" class="small">Back-and-forth turns so far: <b id="cwTurnsVal">12</b></label>
+          <input type="range" id="cwTurns" min="0" max="60" value="12">
+          <div class="row">
+            <button class="btn ghost" type="button" id="cwRead">Read a big file (+15k)</button>
+            <button class="btn ghost" type="button" id="cwHelper">Send a helper agent instead (+1.5k)</button>
+          </div>
+          <div class="row">
+            <button class="btn" type="button" id="cwCompact">/compact</button>
+            <button class="btn" type="button" id="cwClear">/clear</button>
+            <button class="btn ghost" type="button" id="cwReset">Reset</button>
+          </div>
+        </div>
+        <div style="display:grid;gap:10px;align-content:start">
+          <div class="card"><span class="tag cool">Prompt caching</span><p class="small" id="cwCache"></p></div>
+        </div>
+      </div>
+      <p><b>Keep the start of each session short and stable. Everything loaded there is space your work can't use.</b></p>
+      <p class="small">Sources: <a href="https://code.claude.com/docs/en/context-window">Claude Code context window docs</a> (/context, /clear, /compact, auto-compaction), <a href="https://www.trychroma.com/research/context-rot">Chroma “Context Rot”</a> (18 models, July 2025), <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a>.</p>
+    </div>
+  </div>
+
+  <div class="block" id="headless">
+    <p class="eyebrow">Not only for web developers</p>
+    <h3>Agents drive headless GIS too</h3>
+    <p class="prose muted">One fixed task, run with no map window open: every park within 2 km of Millcreek (54 from Open SGID’s <code>recreation.parks_local</code>), each buffered 500 feet (152.4 m), planar, in EPSG:26912, with the ring’s area in acres. That is the reference setup, and PostGIS run that way is the answer key. The other rows run the same 54 parks their own way: Turf.js and the geodesic row don’t work in EPSG:26912, and the Rust, Shapely and browser rows read a GeoJSON copy rounded to the millimeter. Every engine writes a CSV, and one compare script checks each against the key. Engines draw curves with different numbers of segments, so the check allows 0.5% or a quarter acre per park.</p>
+    <div class="figure-scroll"><table class="tbl">
+      <thead><tr><th>Engine</th><th>How it ran</th><th>Round corner, per quarter</th><th>Total ring acres</th><th>vs. PostGIS</th><th>Largest park gap</th></tr></thead>
+      <tbody>
+        <tr><td>PostGIS (answer key)</td><td><code>ST_Buffer(shape, 152.4, 'quad_segs=8')</code></td><td class="n">8</td><td class="n">2,954.47</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>DuckDB 1.5.6</td><td>One SQL file, 0.5 s</td><td class="n">8</td><td class="n">2,954.47</td><td class="n">+0.00%</td><td class="n">0.00%</td></tr>
+        <tr><td>QGIS 4.2.3, headless</td><td><code>qgis_process</code>, three steps, 19 s</td><td class="n">8 (set; default 5)</td><td class="n">2,954.47</td><td class="n">+0.00%</td><td class="n">0.00%</td></tr>
+        <tr><td>Rust, geo 0.33</td><td>A compiled program, 2.2 s</td><td class="n">8</td><td class="n">2,954.33</td><td class="n">−0.00%</td><td class="n">0.03%</td></tr>
+        <tr><td>Turf.js 7.4, in a browser</td><td><code>turf.buffer</code> and <code>turf.area</code> on lon/lat, 0.12 s</td><td class="n">8</td><td class="n">2,953.75</td><td class="n">−0.02%</td><td class="n">0.12%</td></tr>
+        <tr><td>Shapely 2.2 (GeoPandas)</td><td>Default <code>buffer</code>, 0.013 s</td><td class="n">16</td><td class="n">2,960.49</td><td class="n">+0.20%</td><td class="n">0.40%</td></tr>
+        <tr><td>ArcPy (ArcGIS Pro 3.8.1)</td><td><code>propy.bat</code>, Pro closed, 9 s</td><td class="n">24 (measured)</td><td class="n">2,961.67</td><td class="n">+0.24%</td><td class="n">0.48%</td></tr>
+        <tr><td>ArcGIS Maps SDK for JS 5.2, in a browser</td><td><code>bufferOperator</code>, planar, 0.35 s</td><td class="n">24 (measured)</td><td class="n">2,961.64</td><td class="n">+0.24%</td><td class="n">0.48%</td></tr>
+        <tr><td>ArcGIS Maps SDK for JS 5.2, geodesic</td><td><code>geodesicBufferOperator</code> on lon/lat, 1.4 s</td><td class="n">13.5 (54 per circle)</td><td class="n">2,960.50</td><td class="n">+0.20%</td><td class="n">0.36%</td></tr>
+        <tr><td>GDAL 3.13.3</td><td><code>ogr2ogr</code> with SpatiaLite SQL</td><td class="n">30</td><td class="n">2,961.93</td><td class="n">+0.25%</td><td class="n">0.49%</td></tr>
+        <tr><td>terrio 0.10, a pure-Rust GDAL-style CLI</td><td><code>terrio buffer</code> at its defaults, 1.6 s with start-up</td><td class="n">30 (measured)</td><td class="n">2,961.92</td><td class="n">+0.25%</td><td class="n">0.49%</td></tr>
+        <tr><td>RustGIS 0.9, a desktop GIS</td><td><code>rustgis-cli</code> Buffer on Windows, planar in the layer’s EPSG:26912, 1.5 s</td><td class="n">32 (measured)</td><td class="n">2,961.99</td><td class="n">+0.25%</td><td class="n">0.50%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">November 30, 2026. PostGIS, DuckDB, QGIS and GDAL ran on a Linux laptop; ArcPy, RustGIS, terrio, Shapely and Rust (in WSL) on a Windows laptop; Turf.js and the JavaScript SDK in Chrome on the same Windows laptop. Times are single runs that include start-up, so read them as orders of magnitude, not a benchmark. Every engine passed the check.</p>
+    <!-- corner-figure:start (generated by demos/four-engines/probe/build_corner_figure.py; edit that, not this) -->
+    <style>
+    .corner,.corner-tbl{--f8:#e0602e;--f16:#2a78d6;--f24:#129463;--f30:#6250d6;--f32:#c2407a}.corner{position:relative}
+    @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.corner,.corner-tbl){--f8:#e8743f;--f16:#5a9aea;--f24:#25b07c;--f30:#9c94ee;--f32:#e46f9a}}
+    :root[data-theme="dark"] :is(.corner,.corner-tbl){--f8:#e8743f;--f16:#5a9aea;--f24:#25b07c;--f30:#9c94ee;--f32:#e46f9a}
+    .corner svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+    .corner svg text{font-family:var(--display);fill:currentColor}
+    .corner .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap}
+    .corner .sw,.corner-tbl .sw{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
+    </style>
+    <h4 style="margin-top:28px">Why the totals differ: what each engine actually draws</h4>
+    <p class="prose muted">A buffer’s round corner is drawn as straight segments, and every segment cuts a sliver inside the true circle. Here is one 90° corner of Canyon Rim Park, magnified twice, as GEOS draws it at 8, 16 and 30 segments per quarter circle (the library behind PostGIS, DuckDB, QGIS, Shapely and GDAL), and as ArcPy and RustGIS draw it. In this corner, every outline is straight segments. Fewer segments means deeper slivers and less area. Over every corner of all 54 parks, that is about 7 acres between 8 segments and the rest.</p>
+    <div class="panel corner"><div class="figure-scroll"><svg viewBox="0 0 1000 515" role="img" aria-label="One corner of Canyon Rim Park's 500-foot buffer. GEOS at 8 segments per quarter circle sits up to 73 cm inside a true circle; GEOS at 16, 18 cm; ArcPy, 8 cm; GEOS at 30, 5 cm; RustGIS, 5 cm. The table below has the same values.">
+      <path d="M190.7,314.1 L190.2,314.1 L128.6,313.6 L128.5,313.6 L94.8,313.2 L91.8,313.1 L88.2,312.7 L84.7,312.2 L81.1,311.3 L77.7,310.3 L75.9,309.7 L75.9,309.6 L75.8,309.6 L73.2,309.4 L69.6,308.8 L66.1,307.9 L62.6,306.9 L59.2,305.6 L55.9,304.1 L52.7,302.4 L49.6,300.5 L46.7,298.4 L43.9,296.1 L41.2,293.6 L38.7,291.0 L36.4,288.2 L34.3,285.2 L32.4,282.1 L30.7,278.9 L29.2,275.6 L27.9,272.2 L26.9,268.8 L26.1,265.2 L25.5,261.7 L25.1,258.1 L25.0,254.4 L25.0,253.7 L25.4,222.7 L25.5,219.8 L25.9,216.2 L26.5,212.7 L27.3,209.1 L28.3,205.7 L29.6,202.3 L31.1,199.0 L32.8,195.8 L34.7,192.7 L36.8,189.7 L39.1,186.9 L41.6,184.3 L44.3,181.8 L47.1,179.5 L50.0,177.4 L53.1,175.5 L56.3,173.8 L59.6,172.3 L63.0,171.0 L65.0,170.4 L65.0,170.4 L65.0,170.4 L65.4,168.2 L66.2,164.6 L67.3,161.2 L68.5,157.8 L70.0,154.5 L71.8,151.3 L73.7,148.2 L75.8,145.3 L78.1,142.5 L80.6,139.8 L83.2,137.3 L85.7,135.3 L85.7,135.2 L85.7,135.2 L85.9,134.0 L86.5,130.4 L87.3,126.9 L88.3,123.4 L89.6,120.0 L91.1,116.7 L92.8,113.5 L94.7,110.5 L96.8,107.5 L99.1,104.7 L101.6,102.1 L104.3,99.6 L107.1,97.3 L110.0,95.2 L113.1,93.3 L116.3,91.6 L119.6,90.1 L123.0,88.8 L126.5,87.7 L130.0,86.9 L133.6,86.3 L137.2,86.0 L140.8,85.9 L142.5,85.9 L174.2,86.9 L176.1,87.0 L179.7,87.3 L183.3,87.9 L186.8,88.7 L190.3,89.8 L193.7,91.1 L197.0,92.6 L200.2,94.3 L203.3,96.2 L206.2,98.3 L209.0,100.6 L211.7,103.1 L214.1,105.7 L216.4,108.5 L218.5,111.5 L220.0,113.8 L221.7,114.2 L225.1,115.3 L228.5,116.5 L231.8,118.0 L235.0,119.7 L238.1,121.6 L241.0,123.8 L243.9,126.1 L246.5,128.5 L249.0,131.2 L251.3,134.0 L253.4,136.9 L255.3,140.0 L257.0,143.2 L258.5,146.5 L259.8,149.9 L260.8,153.4 L261.7,156.9 L262.2,160.5 L262.6,164.1 L262.7,167.7 L262.7,168.7 L262.2,197.1 L263.4,198.6 L265.5,201.6 L267.5,204.6 L269.2,207.8 L270.7,211.1 L271.9,214.5 L273.0,218.0 L273.8,221.5 L274.4,225.1 L274.8,228.7 L274.9,231.8 L275.0,243.9 L275.0,244.5 L274.9,248.1 L274.5,251.7 L273.9,255.3 L273.1,258.8 L272.1,262.3 L270.8,265.7 L269.3,269.0 L267.6,272.2 L265.7,275.3 L263.6,278.2 L261.3,281.0 L258.8,283.7 L256.1,286.1 L253.3,288.4 L250.4,290.5 L247.3,292.5 L244.1,294.2 L240.8,295.7 L237.4,296.9 L237.4,297.0 L237.3,297.0 L235.5,298.1 L232.7,299.6 L215.6,308.2 L215.2,308.4 L211.9,309.9 L208.5,311.2 L205.0,312.3 L201.5,313.1 L197.9,313.7 L194.3,314.0 L190.7,314.1 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M172.5,142.2 L172.8,174.2 L175.0,173.6 L189.6,174.2 L189.3,167.6 L199.2,168.0 L207.3,167.7 L206.2,232.3 L219.5,232.3 L219.6,244.5 L210.5,244.3 L207.8,250.1 L190.7,258.8 L129.1,258.2 L95.5,257.8 L95.5,254.6 L80.4,254.4 L80.8,223.5 L118.5,223.6 L119.7,179.0 L138.9,178.6 L140.8,141.2 Z" fill="var(--surface-2)" stroke="var(--muted)" stroke-width="1"/>
+      <circle cx="80.4" cy="254.4" r="4" fill="currentColor"/>
+      <path d="M42.5,292.2 L35.2,283.1 L32.5,285.2 L39.8,294.3 Z" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      <path d="M37.1,289.0 L360,112.7" stroke="var(--accent)" stroke-width="1" opacity=".6"/>
+      <text x="150" y="352" text-anchor="middle" font-size="13" font-weight="600">Canyon Rim Park, Millcreek</text>
+      <text x="150" y="370" text-anchor="middle" font-size="12" fill="var(--muted)">park, 500 ft buffer, and the</text>
+      <text x="150" y="386" text-anchor="middle" font-size="12" fill="var(--muted)">32 m window shown at right (box)</text>
+      <path d="M131.8,420 h36.3" stroke="currentColor" stroke-width="2"/><text x="150" y="438" text-anchor="middle" font-size="12" fill="var(--muted)">100 m</text>
+      <path d="M10,14 h18" stroke="var(--f8)" stroke-width="3" stroke-linecap="round"/><text x="34" y="18" font-size="12">GEOS at 8 per quarter circle</text>
+      <path d="M233.20000000000002,14 h18" stroke="var(--f16)" stroke-width="3" stroke-linecap="round"/><text x="257.20000000000005" y="18" font-size="12">GEOS at 16</text>
+      <path d="M341.20000000000005,14 h18" stroke="var(--f24)" stroke-width="3" stroke-linecap="round"/><text x="365.20000000000005" y="18" font-size="12">ArcPy (24)</text>
+      <path d="M449.20000000000005,14 h18" stroke="var(--f30)" stroke-width="3" stroke-linecap="round"/><text x="473.20000000000005" y="18" font-size="12">GEOS at 30</text>
+      <path d="M557.2,14 h18" stroke="var(--f32)" stroke-width="3" stroke-linecap="round"/><text x="581.2" y="18" font-size="12">RustGIS (32)</text>
+      <path d="M678.0,14 h18" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/><text x="702.0" y="18" font-size="12">true 500 ft circle</text>
+      <clipPath id="cfB"><rect x="360" y="58" width="520" height="152"/></clipPath>
+      <rect x="360" y="58" width="520" height="152" fill="none" stroke="var(--line)"/>
+      <text x="360" y="50" font-size="12" fill="var(--muted)">32 m of the corner at true scale, rotated so the edge runs across. Outside the buffer is up.</text>
+      <g clip-path="url(#cfB)">
+      <path d="M232.6,143.2 L236.9,142.5 L241.1,141.9 L245.4,141.2 L249.7,140.6 L253.9,139.9 L258.2,139.3 L262.5,138.7 L266.8,138.0 L271.1,137.4 L275.3,136.8 L279.6,136.2 L283.9,135.6 L288.2,135.1 L292.5,134.5 L296.8,133.9 L301.0,133.3 L305.3,132.8 L309.6,132.2 L313.9,131.7 L318.2,131.2 L322.5,130.7 L326.8,130.1 L331.1,129.6 L335.4,129.1 L339.7,128.6 L343.9,128.2 L348.2,127.7 L352.5,127.2 L356.8,126.7 L361.1,126.3 L365.4,125.8 L369.7,125.4 L374.0,125.0 L378.3,124.5 L382.6,124.1 L386.9,123.7 L391.2,123.3 L395.5,122.9 L399.9,122.5 L404.2,122.1 L408.5,121.8 L412.8,121.4 L417.1,121.0 L421.4,120.7 L425.7,120.4 L430.0,120.0 L434.3,119.7 L438.6,119.4 L442.9,119.1 L447.2,118.8 L451.6,118.5 L455.9,118.2 L460.2,117.9 L464.5,117.6 L468.8,117.3 L473.1,117.1 L477.4,116.8 L481.8,116.6 L486.1,116.3 L490.4,116.1 L494.7,115.9 L499.0,115.7 L503.3,115.5 L507.7,115.3 L512.0,115.1 L516.3,114.9 L520.6,114.7 L524.9,114.5 L529.3,114.4 L533.6,114.2 L537.9,114.1 L542.2,113.9 L546.5,113.8 L550.9,113.7 L555.2,113.6 L559.5,113.5 L563.8,113.4 L568.1,113.3 L572.5,113.2 L576.8,113.1 L581.1,113.0 L585.4,113.0 L589.7,112.9 L594.1,112.9 L598.4,112.8 L602.7,112.8 L607.0,112.8 L611.4,112.7 L615.7,112.7 L620.0,112.7 L624.3,112.7 L628.6,112.7 L633.0,112.8 L637.3,112.8 L641.6,112.8 L645.9,112.9 L650.3,112.9 L654.6,113.0 L658.9,113.0 L663.2,113.1 L667.5,113.2 L671.9,113.3 L676.2,113.4 L680.5,113.5 L684.8,113.6 L689.1,113.7 L693.5,113.8 L697.8,113.9 L702.1,114.1 L706.4,114.2 L710.7,114.4 L715.1,114.5 L719.4,114.7 L723.7,114.9 L728.0,115.1 L732.3,115.3 L736.7,115.5 L741.0,115.7 L745.3,115.9 L749.6,116.1 L753.9,116.3 L758.2,116.6 L762.6,116.8 L766.9,117.1 L771.2,117.3 L775.5,117.6 L779.8,117.9 L784.1,118.2 L788.4,118.5 L792.8,118.8 L797.1,119.1 L801.4,119.4 L805.7,119.7 L810.0,120.0 L814.3,120.4 L818.6,120.7 L822.9,121.0 L827.2,121.4 L831.5,121.8 L835.8,122.1 L840.1,122.5 L844.5,122.9 L848.8,123.3 L853.1,123.7 L857.4,124.1 L861.7,124.5 L866.0,125.0 L870.3,125.4 L874.6,125.8 L878.9,126.3 L883.2,126.7 L887.5,127.2 L891.8,127.7 L896.1,128.2 L900.3,128.6 L904.6,129.1 L908.9,129.6 L913.2,130.1 L917.5,130.7 L921.8,131.2 L926.1,131.7 L930.4,132.2 L934.7,132.8 L939.0,133.3 L943.2,133.9 L947.5,134.5 L951.8,135.1 L956.1,135.6 L960.4,136.2 L964.7,136.8 L968.9,137.4 L973.2,138.0 L977.5,138.7 L981.8,139.3 L986.1,139.9 L990.3,140.6 L994.6,141.2 L998.9,141.9 L1003.1,142.5 L1007.4,143.2" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>
+      <path d="M-1198.7,900.7 L-1181.4,890.9 L-1131.0,837.9 L-1043.0,754.1 L-950.9,674.7 L-855.1,600.0 L-755.7,530.0 L-653.0,465.0 L-547.3,405.1 L-438.7,350.4 L-327.6,301.2 L-214.2,257.5 L-98.8,219.3 L18.3,186.9 L136.9,160.3 L256.7,139.5 L377.3,124.6 L498.5,115.7 L620.0,112.7 L741.5,115.7 L862.7,124.6 L983.3,139.5 L1103.1,160.3 L1221.7,186.9 L1338.8,219.3 L1454.2,257.5 L1567.6,301.2 L1678.7,350.4 L1787.3,405.1 L1893.0,465.0 L1995.7,530.0 L2095.1,600.0 L2190.9,674.7" fill="none" stroke="var(--f32)" stroke-width="2" stroke-linejoin="round"><title>RustGIS (32)</title></path>
+      <path d="M-1260.4,939.2 L-1182.1,891.6 L-1119.5,826.5 L-1024.9,737.9 L-925.7,654.3 L-822.4,576.1 L-715.0,503.4 L-604.1,436.4 L-489.7,375.3 L-372.3,320.2 L-252.3,271.4 L-129.8,228.9 L-5.2,192.9 L121.0,163.5 L248.6,140.7 L377.3,124.6 L506.6,115.3 L636.2,112.8 L765.8,117.0 L894.9,128.0 L1023.4,145.8 L1150.7,170.2 L1276.5,201.3 L1400.6,239.0 L1522.5,283.0 L1642.0,333.4 L1758.6,390.0 L1872.1,452.6 L1982.2,521.0 L2088.6,595.2 L2190.9,674.7" fill="none" stroke="var(--f30)" stroke-width="2" stroke-linejoin="round"><title>GEOS at 30</title></path>
+      <path d="M-1254.6,935.5 L-1184.6,892.3 L-1182.6,891.1 L-1181.0,889.4 L-1096.2,803.8 L-975.7,695.4 L-848.5,595.1 L-714.9,503.3 L-575.6,420.4 L-431.2,346.9 L-282.3,282.9 L-129.5,228.9 L26.5,184.9 L185.0,151.2 L345.4,128.0 L506.9,115.3 L669.0,113.2 L830.8,121.7 L991.7,140.8 L1151.1,170.3 L1308.1,210.2 L1462.3,260.3 L1612.8,320.4 L1759.0,390.2 L1900.4,469.4 L2036.3,557.7 L2166.2,654.7 L2190.9,674.7" fill="none" stroke="var(--f24)" stroke-width="2" stroke-linejoin="round"><title>ArcPy (24)</title></path>
+      <path d="M-1181.9,894.0 L-1131.0,837.9 L-950.9,674.7 L-755.7,530.0 L-547.3,405.1 L-327.6,301.2 L-98.8,219.3 L136.9,160.3 L377.3,124.6 L620.0,112.7 L862.7,124.6 L1103.1,160.3 L1338.8,219.3 L1567.6,301.2 L1787.3,405.1 L1995.7,530.0 L2190.9,674.7" fill="none" stroke="var(--f16)" stroke-width="2" stroke-linejoin="round"><title>GEOS at 16</title></path>
+      <path d="M-1165.0,888.8 L-950.9,674.7 L-547.3,405.1 L-98.8,219.3 L377.3,124.6 L862.7,124.6 L1338.8,219.3 L1787.3,405.1 L2190.9,674.7" fill="none" stroke="var(--f8)" stroke-width="2" stroke-linejoin="round"><title>GEOS at 8 per quarter circle</title></path>
+      <circle cx="-1165.0" cy="888.8" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="-950.9" cy="674.7" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="-547.3" cy="405.1" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="-98.8" cy="219.3" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="377.3" cy="124.6" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="862.7" cy="124.6" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="1338.8" cy="219.3" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="1787.3" cy="405.1" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/><circle cx="2190.9" cy="674.7" r="4" fill="var(--f8)" stroke="var(--surface)" stroke-width="2"/>
+      </g>
+      <path d="M634.0,112.7 v11.9" stroke="currentColor" stroke-width="1"/><path d="M630.0,112.7 h8 M630.0,124.6 h8" stroke="currentColor" stroke-width="1"/>
+      <text x="372" y="180" font-size="12">GEOS at 8 per quarter: 73 cm inside the circle, midway between its two points (dots)</text>
+      <text x="372" y="197" font-size="12" fill="var(--muted)">GEOS at 16 and 30, ArcPy and RustGIS stay within 19 cm, under the circle at this scale</text>
+      <path d="M786.8,84 h81.2" stroke="currentColor" stroke-width="2"/><text x="827.4" y="76" text-anchor="middle" font-size="12" fill="var(--muted)">5 m</text>
+      <rect x="490.1" y="106.7" width="259.9" height="23.9" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="360" y="264" font-size="12" fill="var(--muted)">The dashed 16 m inside the box, with the circle straightened into the top line and the gap stretched 28×.</text>
+      <text x="360" y="280" font-size="12" fill="var(--muted)">GEOS at 8 per quarter is off this scale: up to 73 cm.</text>
+      <clipPath id="cfC"><rect x="360" y="288" width="520" height="184"/></clipPath>
+      <path d="M360,290.0 H880" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/><text x="352" y="294.0" text-anchor="end" font-size="12" fill="var(--muted)">0</text>
+      <path d="M360,335.0 H880" stroke="var(--line)" stroke-width="1"/><text x="352" y="339.0" text-anchor="end" font-size="12" fill="var(--muted)">5</text>
+      <path d="M360,380.0 H880" stroke="var(--line)" stroke-width="1"/><text x="352" y="384.0" text-anchor="end" font-size="12" fill="var(--muted)">10</text>
+      <path d="M360,425.0 H880" stroke="var(--line)" stroke-width="1"/><text x="352" y="429.0" text-anchor="end" font-size="12" fill="var(--muted)">15</text>
+      <path d="M360,470.0 H880" stroke="var(--line)" stroke-width="1"/><text x="352" y="474.0" text-anchor="end" font-size="12" fill="var(--muted)">20</text>
+      <text x="320" y="380" font-size="12" fill="var(--muted)" transform="rotate(-90 320 380)" text-anchor="middle">cm inside</text>
+      <text x="360.0" y="488" text-anchor="middle" font-size="12" fill="var(--muted)">-8 m</text>
+      <text x="490.0" y="488" text-anchor="middle" font-size="12" fill="var(--muted)">-4 m</text>
+      <text x="620.0" y="488" text-anchor="middle" font-size="12" fill="var(--muted)">0 m</text>
+      <text x="750.0" y="488" text-anchor="middle" font-size="12" fill="var(--muted)">+4 m</text>
+      <text x="880.0" y="488" text-anchor="middle" font-size="12" fill="var(--muted)">+8 m</text>
+      <text x="620" y="506" text-anchor="middle" font-size="12" fill="var(--muted)">distance along the circle</text>
+      <g clip-path="url(#cfC)">
+      <path d="M346.6,308.1 L356.7,302.6 L366.8,296.6 L376.9,290.0 L387.0,296.6 L397.1,302.6 L407.2,308.1 L417.4,312.9 L427.6,317.3 L437.7,321.0 L447.8,324.1 L457.9,326.7 L468.0,328.7 L478.2,330.1 L488.3,331.0 L498.4,331.3 L508.6,331.0 L518.7,330.1 L528.9,328.7 L539.0,326.7 L549.1,324.1 L559.2,321.0 L569.3,317.3 L579.5,312.9 L589.6,308.1 L599.8,302.6 L609.9,296.6 L620.0,290.0 L630.1,296.6 L640.2,302.6 L650.4,308.1 L660.5,312.9 L670.6,317.3 L680.8,321.0 L690.9,324.1 L701.0,326.7 L711.2,328.7 L721.3,330.1 L731.4,331.0 L741.5,331.3 L751.6,331.0 L761.8,330.1 L772.0,328.7 L782.1,326.7 L792.2,324.1 L802.3,321.0 L812.5,317.3 L822.6,312.9 L832.7,308.1 L842.8,302.6 L853.0,296.6 L863.1,290.0 L873.2,296.6 L883.4,302.6 L893.5,308.1" fill="none" stroke="var(--f32)" stroke-width="2" stroke-linejoin="round"><title>RustGIS (32)</title></path>
+      <path d="M349.9,316.1 L360.7,310.5 L371.5,304.4 L382.3,297.5 L393.1,290.0 L403.9,297.5 L414.7,304.4 L425.5,310.5 L436.3,316.1 L447.1,321.0 L457.9,325.3 L468.7,328.8 L479.5,331.8 L490.3,334.0 L501.1,335.7 L511.9,336.6 L522.7,337.0 L533.5,336.6 L544.3,335.7 L555.2,334.0 L566.0,331.8 L576.8,328.8 L587.6,325.3 L598.4,321.0 L609.2,316.1 L620.0,310.5 L630.8,304.4 L641.6,297.5 L652.4,290.0 L663.2,297.5 L674.0,304.4 L684.8,310.5 L695.6,316.1 L706.4,321.0 L717.2,325.3 L728.0,328.8 L738.8,331.8 L749.7,334.0 L760.5,335.7 L771.3,336.6 L782.1,337.0 L792.9,336.6 L803.7,335.7 L814.5,334.0 L825.3,331.8 L836.1,328.8 L846.9,325.3 L857.7,321.0 L868.5,316.1 L879.3,310.5 L890.1,304.4" fill="none" stroke="var(--f30)" stroke-width="2" stroke-linejoin="round"><title>GEOS at 30</title></path>
+      <path d="M353.3,322.1 L366.8,312.4 L380.3,301.7 L393.8,290.0 L407.2,301.7 L420.8,312.4 L434.3,322.1 L447.8,330.8 L461.3,338.4 L474.8,345.1 L488.3,350.7 L501.8,355.2 L515.3,358.9 L528.9,361.5 L542.4,363.0 L555.8,363.4 L569.3,363.0 L582.9,361.5 L596.4,358.9 L609.9,355.3 L623.4,350.8 L636.9,345.1 L650.4,338.5 L663.9,330.9 L677.5,322.1 L691.0,312.5 L704.4,301.8 L717.9,290.1 L731.4,301.8 L745.0,312.5 L758.5,322.1 L772.0,330.9 L785.4,338.5 L798.9,345.1 L812.5,350.8 L826.0,355.3 L839.5,358.9 L853.0,361.5 L866.5,363.0 L880.0,363.4 L893.5,362.9" fill="none" stroke="var(--f24)" stroke-width="2" stroke-linejoin="round"><title>ArcPy (24)</title></path>
+      <path d="M356.6,454.1 L376.9,455.2 L397.2,454.1 L417.4,450.6 L437.8,444.9 L458.0,436.8 L478.3,426.5 L498.5,413.8 L518.8,399.0 L539.1,381.7 L559.3,362.3 L579.5,340.5 L599.8,316.4 L620.0,290.0 L640.2,316.4 L660.4,340.5 L680.7,362.3 L701.0,381.7 L721.2,399.0 L741.4,413.8 L761.8,426.5 L782.0,436.8 L802.3,444.9 L822.5,450.6 L842.8,454.1 L863.1,455.2 L883.4,454.1" fill="none" stroke="var(--f16)" stroke-width="2" stroke-linejoin="round"><title>GEOS at 16</title></path>
+      </g>
+      <path d="M884,300.4 h12" stroke="var(--f30)" stroke-width="3" stroke-linecap="round"/><text x="900" y="304.4" font-size="12">GEOS at 30</text><text x="900" y="319.4" font-size="12" fill="var(--muted)">deepest 5 cm</text>
+      <path d="M884,334.4 h12" stroke="var(--f32)" stroke-width="3" stroke-linecap="round"/><text x="900" y="338.4" font-size="12">RustGIS (32)</text><text x="900" y="353.4" font-size="12" fill="var(--muted)">deepest 5 cm</text>
+      <path d="M884,368.4 h12" stroke="var(--f24)" stroke-width="3" stroke-linecap="round"/><text x="900" y="372.4" font-size="12">ArcPy (24)</text><text x="900" y="387.4" font-size="12" fill="var(--muted)">deepest 8 cm</text>
+      <path d="M884,450.1 h12" stroke="var(--f16)" stroke-width="3" stroke-linecap="round"/><text x="900" y="454.1" font-size="12">GEOS at 16</text><text x="900" y="469.1" font-size="12" fill="var(--muted)">deepest 18 cm</text>
+      <path class="cx" d="M0,290 V470" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>
+      <rect class="hit" x="360" y="284" width="520" height="192" fill="transparent"/>
+    </svg></div><div class="tip" role="presentation"></div>
+    <script type="application/json" class="corner-data">{"geos8":[[-7.499,54.99],[-6.251,60.6],[-5.001,65.2],[-3.751,68.77],[-2.501,71.33],[-1.251,72.86],[-0.0,73.37],[1.25,72.86],[2.502,71.33],[3.753,68.77],[5.0,65.2],[6.25,60.6],[7.498,54.99]],"geos16":[[-8.105,18.23],[-7.48,18.35],[-6.855,18.23],[-6.233,17.84],[-5.607,17.21],[-4.985,16.31],[-4.36,15.17],[-3.738,13.76],[-3.115,12.11],[-2.49,10.19],[-1.868,8.03],[-1.245,5.61],[-0.623,2.93],[-0.0,0.0],[0.622,2.93],[1.244,5.61],[1.867,8.03],[2.492,10.19],[3.114,12.11],[3.737,13.76],[4.362,15.17],[4.984,16.31],[5.609,17.21],[6.232,17.84],[6.857,18.23],[7.479,18.35],[8.104,18.23]],"arcpy":[[-8.206,3.57],[-7.791,2.49],[-7.376,1.3],[-6.961,-0.0],[-6.546,1.3],[-6.129,2.49],[-5.714,3.57],[-5.299,4.53],[-4.884,5.38],[-4.469,6.12],[-4.051,6.74],[-3.637,7.25],[-3.222,7.65],[-2.804,7.94],[-2.389,8.11],[-1.974,8.16],[-1.559,8.11],[-1.142,7.94],[-0.727,7.65],[-0.312,7.26],[0.106,6.75],[0.521,6.12],[0.936,5.39],[1.351,4.54],[1.768,3.57],[2.183,2.5],[2.598,1.31],[3.013,0.01],[3.428,1.31],[3.846,2.5],[4.261,3.57],[4.676,4.54],[5.091,5.39],[5.506,6.12],[5.923,6.75],[6.338,7.26],[6.753,7.65],[7.171,7.94],[7.586,8.11],[8.0,8.16],[8.415,8.1]],"geos30":[[-8.31,2.9],[-7.977,2.28],[-7.645,1.6],[-7.312,0.83],[-6.983,0.0],[-6.65,0.83],[-6.318,1.6],[-5.985,2.28],[-5.653,2.9],[-5.32,3.44],[-4.988,3.92],[-4.655,4.31],[-4.323,4.64],[-3.99,4.89],[-3.658,5.08],[-3.325,5.18],[-2.993,5.22],[-2.66,5.18],[-2.328,5.08],[-1.995,4.89],[-1.663,4.64],[-1.33,4.31],[-0.998,3.92],[-0.665,3.44],[-0.333,2.9],[-0.0,2.28],[0.332,1.6],[0.665,0.83],[0.997,0.0],[1.329,0.83],[1.662,1.6],[1.994,2.28],[2.327,2.9],[2.659,3.44],[2.992,3.92],[3.324,4.31],[3.657,4.64],[3.989,4.89],[4.322,5.08],[4.654,5.18],[4.987,5.22],[5.319,5.18],[5.652,5.08],[5.984,4.89],[6.317,4.64],[6.649,4.31],[6.982,3.92],[7.314,3.44],[7.647,2.9],[7.979,2.28],[8.312,1.6]],"rustgis":[[-8.414,2.01],[-8.102,1.4],[-7.791,0.73],[-7.48,0.0],[-7.169,0.73],[-6.858,1.4],[-6.546,2.01],[-6.233,2.55],[-5.921,3.03],[-5.61,3.44],[-5.299,3.79],[-4.988,4.08],[-4.677,4.3],[-4.363,4.46],[-4.051,4.56],[-3.74,4.59],[-3.429,4.56],[-3.118,4.46],[-2.804,4.3],[-2.493,4.08],[-2.182,3.79],[-1.87,3.44],[-1.559,3.03],[-1.245,2.55],[-0.934,2.01],[-0.623,1.4],[-0.312,0.73],[-0.0,0.0],[0.311,0.73],[0.622,1.4],[0.936,2.01],[1.247,2.55],[1.558,3.03],[1.869,3.44],[2.181,3.79],[2.492,4.08],[2.806,4.3],[3.117,4.46],[3.428,4.56],[3.739,4.59],[4.051,4.56],[4.364,4.46],[4.676,4.3],[4.987,4.08],[5.298,3.79],[5.609,3.44],[5.923,3.03],[6.234,2.55],[6.546,2.01],[6.857,1.4],[7.168,0.73],[7.479,0.0],[7.79,0.73],[8.104,1.4],[8.415,2.01]]}</script></div>
+    <div class="figure-scroll"><table class="tbl corner-tbl">
+      <thead><tr><th>Per quarter circle</th><th>Engines with this round corner</th><th>Deepest gap at this corner</th><th>Area lost per full turn</th><th>Total ring acres</th></tr></thead>
+      <tbody><tr><td><span class="sw" style="background:var(--f8)"></span>8</td><td>GEOS at 8: PostGIS (answer key), DuckDB, QGIS set to 8. Also 8 for a buffered point: Rust geo, Turf.js</td><td class="n">73.4 cm</td><td class="n">0.116 ac</td><td class="n">2,953.75 to 2,954.47</td></tr><tr><td><span class="sw" style="background:var(--f16)"></span>16</td><td>GEOS at 16: Shapely 2.2, so GeoPandas</td><td class="n">18.4 cm</td><td class="n">0.029 ac</td><td class="n">2,960.49</td></tr><tr><td><span class="sw" style="background:var(--f24)"></span>24</td><td>ArcPy 3.8.1 (plotted). Also 24 for a buffered point: ArcGIS Maps SDK for JS 5.2</td><td class="n">8.2 cm</td><td class="n">0.013 ac</td><td class="n">2,961.64 to 2,961.67</td></tr><tr><td><span class="sw" style="background:var(--f30)"></span>30</td><td>GEOS at 30: GDAL 3.13, SpatiaLite SQL dialect. Also 30 for a buffered point: terrio 0.10</td><td class="n">5.2 cm</td><td class="n">0.008 ac</td><td class="n">2,961.92 to 2,961.93</td></tr><tr><td><span class="sw" style="background:var(--f32)"></span>32</td><td>RustGIS 0.9, a desktop GIS (plotted; planar on this projected layer)</td><td class="n">4.6 cm</td><td class="n">0.007 ac</td><td class="n">2,961.99</td></tr></tbody>
+    </table></div>
+    <p class="small">Measured, not documented. ArcPy: a buffered square came back with points 3.75° apart (24 per quarter circle), as does this corner away from its ends; 52 of the 54 park buffers had no true curves, two kept them, and a buffered point came back as a true circle. RustGIS: a buffered point in EPSG:26912 came back with 128 segments at exactly 152.4 m, and this corner’s points sit on the circle 2.8125° apart. Rust geo, Turf.js and the JavaScript SDK are grouped by how many segments a buffered point has; their outlines are not plotted. GEOS at 8, 16 and 30 matches the three-decimal CSV values of PostGIS and GDAL (read from the GeoPackage) and Shapely (read from the GeoJSON copy). Area lost per full turn is r²(π − (n/2)·sin(2π/n)) for an n-sided circle of radius 152.4 m.</p>
+    <h4 style="margin-top:28px">Fast tools, different defaults</h4>
+    <ul class="prose muted" style="display:grid;gap:8px">
+      <li><b>Round corners are a setting.</b> Left at its default of 5, QGIS’s buffer comes to 2,942.17 acres, and 4 parks fail the check (run with <code>qgis_process</code> 4.2.3, <code>SEGMENTS</code> omitted). The demo sets 8.</li>
+      <li><b>“True curves” mostly aren’t.</b> ArcPy kept a true circle for a buffered point, but returned 52 of 54 park buffers as straight segments.</li>
+      <li><b>Geodesic is not one thing.</b> ArcPy’s geodesic buffer gave 2,962.76 acres. The JavaScript SDK’s geodesicBufferOperator draws 54-point circles and gave 2,960.50. Turf.js buffers each park in its own local projection and measures area on a sphere. RustGIS buffers in the layer’s own system when it is projected, as here, and on the ellipsoid only when the layer is in longitude and latitude.</li>
+      <li><b>Speed varies by tool.</b> Shapely buffered all 54 parks in 0.013 s and Rust’s geo crate in 2.2 s, both including reading and writing files. In a separate ArcPy probe, <code>import arcpy</code> took 4.5 s and the buffer 0.16 s. The browser times start after the libraries load. One run each, so treat these as rough.</li>
+      <li><b>None of this is the big risk.</b> Every engine passed. Both chat answers report the whole buffer and the ring, 757 acres apart, and leave you to pick. Adding up the ring column gives 377 acres more than the land actually within 500 feet of a park and outside every park, because rings overlap and include other parks. See <a href="lab/same-question.html">Same question, twice</a>.</li>
+    </ul>
+    <h4 style="margin-top:28px">Planar or geodesic</h4>
+    <div class="figure-scroll"><table class="tbl" style="min-width:0">
+      <thead><tr><th>Buffer</th><th>Area measured</th><th>Total ring acres</th><th>vs. planar/planar</th></tr></thead>
+      <tbody><tr><td>ArcPy, planar in EPSG:26912 (as pinned)</td><td>Planar</td><td class="n">2,961.67</td><td class="n">—</td></tr>
+      <tr><td>ArcPy, planar</td><td>Geodesic</td><td class="n">2,963.74</td><td class="n">+0.07%</td></tr>
+      <tr><td>ArcPy, geodesic (what both chat answers chose)</td><td>Geodesic</td><td class="n">2,962.76</td><td class="n">+0.04%</td></tr>
+      <tr><td>ArcGIS Maps SDK for JS, geodesicBufferOperator</td><td>Geodesic</td><td class="n">2,960.50</td><td class="n">−0.04%</td></tr></tbody>
+    </table></div>
+    <p class="small">Millcreek sits about 0.8° west of UTM zone 12’s central meridian, where the grid runs about 0.03% short, so grid areas come out about 0.07% small. The size of that distortion depends on where you are in the zone, and the same percentage means more acres over a larger area. Here it matters less than how the corners are drawn.</p>
+    <script>
+    document.querySelectorAll('.corner').forEach(fig=>{
+      const svg=fig.querySelector('svg'),hit=svg.querySelector('.hit'),cx=svg.querySelector('.cx'),tip=fig.querySelector('.tip');
+      const D=JSON.parse(fig.querySelector('.corner-data').textContent);
+      const names={geos8:['--f8','GEOS at 8'],geos16:['--f16','GEOS at 16'],arcpy:['--f24','ArcPy (24)'],geos30:['--f30','GEOS at 30'],rustgis:['--f32','RustGIS (32)']};
+      const at=(arr,u)=>{for(let i=1;i<arr.length;i++){const [u0,v0]=arr[i-1],[u1,v1]=arr[i];if((u-u0)*(u-u1)<=0)return u1===u0?v0:v0+(v1-v0)*(u-u0)/(u1-u0)}return arr[u<arr[0][0]?0:arr.length-1][1]};
+      hit.addEventListener('pointermove',e=>{
+        const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+        const u=Math.max(-8.0,Math.min(8.0,(p.x-360)/32.5000-8.0));const x=360+(u+8.0)*32.5000;
+        cx.setAttribute('d',`M${x},290 V470`);cx.setAttribute('visibility','visible');
+        tip.innerHTML=`<b>${u.toFixed(1)} m along the circle</b><br>`+Object.entries(names).map(([k,[v,n]])=>`<span class="sw" style="background:var(${v})"></span>${n}: ${at(D[k],u).toFixed(1)} cm inside`).join('<br>');
+        const r=fig.getBoundingClientRect();tip.style.display='block';
+        let l=e.clientX-r.left+14;if(l+tip.offsetWidth>r.width)l=e.clientX-r.left-tip.offsetWidth-14;tip.style.left=l+'px';tip.style.top=(e.clientY-r.top-tip.offsetHeight-12)+'px'});
+      hit.addEventListener('pointerleave',()=>{tip.style.display='none';cx.setAttribute('visibility','hidden')});
+    });
+    </script>
+    <!-- corner-figure:end -->
+    <div class="grid2" style="align-items:start">
+      <div class="kit"><div class="row"><b>Headless QGIS</b><button class="btn ghost" type="button" data-copy="tplQgis">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplQgis"># No window opens. List algorithms, read one's help, then run it.
+export QT_QPA_PLATFORM=offscreen
+qgis_process list | grep buffer
+qgis_process help native:buffer
+qgis_process run native:buffer \
+  --INPUT=fixture/millcreek_parks.gpkg \
+  --DISTANCE=152.4 --SEGMENTS=8 --DISSOLVE=false \
+  --OUTPUT=out/park_buffers.gpkg</pre></div>
+      <div class="kit"><div class="row"><b>Headless ArcPy (Windows)</b><button class="btn ghost" type="button" data-copy="tplPropy">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplPropy">REM ArcGIS Pro installed and licensed, and closed.
+REM propy.bat runs a script in Pro's own Python.
+"C:\Program Files\ArcGIS\Pro\bin\Python\Scripts\propy.bat" engines\arcpy_ring.py
+
+REM Inside the script, the buffer step:
+REM arcpy.analysis.Buffer(parks, buffers, "152.4 Meters",
+REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
+    </div>
+    <p class="small">An agent can read <code>qgis_process help</code> output itself, which is a good way to keep it from guessing parameter names.</p>
+  </div>
+
+  <div class="block" id="desktop-arcpy">
+    <p class="eyebrow">ArcPy with Claude Desktop</p>
+    <h3>The same agent, pointed at a Windows folder</h3>
+    <p class="prose muted">Claude Desktop’s Code tab runs the same agent as the terminal, pointed at a folder on your machine. For ArcPy, the instructions file does most of the work: which Python to use, that Pro must be closed, and never to install packages into Pro’s environment. Then ask for a plan.</p>
+    <div class="grid2" style="align-items:start">
+      <ol class="steps list">
+        <li>Open the folder in the Code tab or a terminal. Accept the folder trust prompt once; until you do, Claude Code ignores the folder’s own permission rules and hooks.</li>
+        <li>In the terminal, <code>/context</code> shows what loaded. You want this folder’s CLAUDE.md and AGENTS.md, and nothing you didn’t expect.</li>
+        <li>Say: <i>Read AGENTS.md and plan it.</i> Read the plan before you approve it.</li>
+        <li>Next to AGENTS.md, add a one-line <code>propy.cmd</code>: <code>@"C:\Program Files\ArcGIS\Pro\bin\Python\Scripts\propy.bat" %*</code>. It gives the agent a path with no spaces to quote.</li>
+        <li>It writes its own script, runs it with <code>propy.cmd</code>, then runs the compare script. Done means the compare prints OK for all 54 parks.</li>
+      </ol>
+      <div class="kit"><div class="row"><b>AGENTS.md for the ArcPy run</b><button class="btn ghost" type="button" data-copy="tplFourEngines">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplFourEngines"># AGENTS.md: the same GIS task in ArcPy, headless (Windows)
+
+## Goal
+- For every park in fixture\millcreek_parks.gpkg, compute the area of a 500-foot
+  ring around the park, in acres, with ArcPy, and match the other engines.
+
+## The task, exactly
+- Buffer each park separately by 152.4 meters, PLANAR, full and round,
+  no dissolve, in the data's own coordinate system.
+- Ring area = buffer area minus park area, in square meters, divided by
+  4046.8564224 for acres, rounded to 3 decimals. One row per park_id.
+
+## Data
+- fixture\millcreek_parks.gpkg, layer main.parks: 54 parks within 2 km of
+  Millcreek from UGRC Open SGID, NAD83 / UTM zone 12N (EPSG:26912), meters.
+  Read only. Do not edit or re-project it.
+
+## Python
+- Use only ArcGIS Pro's Python, through the wrapper in this folder:
+  `./propy.cmd &lt;file&gt;.py` (it calls Pro's propy.bat; no spaces to quote).
+- Always put Python in a .py file and run the file. Never use `-c`,
+  inline code or heredocs: Windows quoting breaks them. To look at the
+  data first, write a short probe\inspect_agent.py and run that.
+- Never pip or conda install anything into Pro's environment.
+- ArcGIS Pro must be closed while scripts run (it can lock data).
+
+## Rules
+- Write your own script at engines\arcpy_agent.py. Do not copy
+  engines\arcpy_ring.py; it is the reference used to check this work.
+- Write results to out\arcpy_agent.csv with columns park_id,name,ring_acres.
+- Plan first and wait for approval. Never push.
+
+## Done means
+- `./propy.cmd engines/compare.py` prints OK for arcpy_agent, with 54 parks.
+- Your reply states the total ring acres and how far ArcPy is from the
+  PostGIS answer key, and the likely reason: engines draw the round
+  corners of a buffer with different numbers of segments.</pre></div>
+    </div>
+    <video class="video" src="media/arcpy-agent-run.mp4" poster="media/arcpy-agent-run-still.jpg" muted playsinline controls preload="none" aria-label="The recorded ArcPy run, sped up: Claude Code writes a five-step plan, probes the parks layer, writes arcpy_agent.py, runs it through propy.cmd and prints OK for all 54 parks"></video>
+    <p class="small">The run above, cut to 57 seconds, silent: the plan, a probe of the layer, the script, the run and the compare. The plan was approved in the prompt, and every command not pre-allowed was refused rather than asked about, so you can see one refused check for whether Pro was open. In its reply the agent says ArcPy keeps true arcs; the corner figure above shows it actually draws 24 segments per quarter circle for polygons. I left that line as the agent wrote it.</p>
+    <p class="small">CLAUDE.md for this folder is one line: <code>@AGENTS.md</code>. I recorded this run on Windows on December 5, 2026; the agent took 1 minute 33 seconds. It wrote its own script and the compare printed OK for all 54 parks, at 2,961.67 acres, the same as the reference script. An earlier take stalled for minutes while the agent tried to run <code>propy.bat -c "import arcpy …"</code> through Windows quoting; the fix was a tiny <code>propy.cmd</code> wrapper with no spaces in its path and one line in AGENTS.md: put Python in a .py file and run the file. If <code>import arcpy</code> says the license has not been initialized, run Claude Code from a regular terminal. On my laptop it failed in the Code tab’s own shell and worked from a terminal.</p>
+  </div>
+</div></section>
+
+<!-- ONE RUN -->
+<section class="act" id="run"><div class="wrap">
+  <div class="act-head"><span class="act-num">3</span><h2>Watch one run</h2><p>One planning question on public data, start to finish: the instructions file, the plan, a failed check the agent fixed on its own, an answer checked by hand, then a print map and a web map.</p></div>
+  <div class="block">
+    <p class="eyebrow">The question</p>
+    <h3>Which Millcreek schools are more than half a mile from a park?</h3>
+    <div class="grid2" style="align-items:start">
+      <div class="kit"><div class="row"><b>AGENTS.md, as the run used it</b><button class="btn ghost" type="button" data-copy="tplRun2">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplRun2"># AGENTS.md: Millcreek schools far from a park
+
+## Goal
+- Which pre-K to 12 schools inside Millcreek are more than half a mile
+  (804.67 m) in a straight line from the nearest local park?
+
+## Data
+- UGRC's Open SGID, a public read-only PostGIS database.
+  Host opensgid.ugrc.utah.gov, port 5432, database opensgid,
+  user agrc, password agrc (UGRC publishes this read-only login at
+  github.com/agrc/open-sgid).
+- Layers: society.schools_prek_to_12, recreation.parks_local,
+  boundaries.municipal_boundaries (name = 'Millcreek').
+- Snapshot each layer once into data/snapshot/&lt;table&gt;_&lt;YYYY-MM-DD&gt;.parquet
+  (GeoParquet), then work only from the snapshot. Never query the live
+  database for the analysis.
+
+## Coordinates
+- Everything is NAD83 / UTM zone 12N (EPSG:26912), meters. Keep it.
+- Distance is straight-line from the school point to the nearest park
+  footprint: 0 m if the school sits inside a park. Say so in the README;
+  it is not walking distance or distance to an entrance.
+
+## Known traps
+- The schools' city field is a mailing city. Millcreek schools say
+  SALT LAKE CITY. Select schools with the Millcreek boundary, not the
+  city field.
+- Measure to every park in parks_local, not only parks inside Millcreek.
+  A park across the city line can be the nearest one.
+- Which schools count: open, in-person pre-K to 12 schools, including charter
+  and private. Exclude records with a closed date and online-only schools.
+- Use only these schools-table fields: name, level, type, charterschool,
+  privateschool, onlineschool, dateclosed and location. Do not use the
+  enrollment or demographic columns.
+
+## Rules
+- Tools: DuckDB (spatial extension) and ogr2ogr. Plain SQL in files under
+  sql/, so a person can read every step. No Python.
+- Plan first, and wait for approval before writing files.
+- Work on a branch. Commit when done. Never push.
+
+## Done means
+- data/snapshot/ holds the three dated snapshots.
+- results.csv lists each school over the threshold: school name, level,
+  nearest park, distance in meters (rounded to 1 m).
+- results.gpkg holds the same schools as points in EPSG:26912 (GeoPackage,
+  for review in QGIS or ArcGIS Pro). No projected GeoJSON.
+- README.md states the question, source, snapshot date, EPSG code,
+  method, the count, and what this can't tell you.
+- python3 checks/check_outputs.py passes.</pre></div>
+      <div style="display:grid;gap:14px">
+        <p>The data is UGRC’s <a href="https://github.com/agrc/open-sgid">Open SGID</a>, a public read-only PostGIS database; UGRC publishes the login. The agent snapshots each layer once and works only from the dated copies.</p>
+        <div class="card"><span class="tag bad">The trap only a local knows</span><p>All 21 school records inside Millcreek have <b>SALT LAKE CITY</b> in the city field, because that’s the mailing city. Filter on that field and you get zero schools. The file says to use the boundary.</p></div>
+        <p class="small"><b>Watch for:</b> the plan and the approval; the dated snapshots; SQL a person can read; a check that fails, and the fix.</p>
+        <blockquote class="small" style="margin:0;padding-left:14px;border-left:3px solid var(--accent)">“A plan can be type-correct and answer the wrong question.” Bill Dollins, <a href="https://blog.geomusings.com/2026/10/19/neuro-symbolic-ai-and-the-geospatial-workload/">geoMusings</a>, October 2026. That’s why a person reads the plan.</blockquote>
+      </div>
+    </div>
+  </div>
+  <div class="block">
+    <p class="eyebrow">The run</p>
+    <h3>A check failed, and the agent fixed it</h3>
+    <div class="grid2" style="align-items:start">
+      <video class="video" src="media/run2-run.mp4" poster="media/run2-run-still.jpg" muted playsinline controls aria-label="Run 2, recorded December 5 and cut to four minutes: Claude Code reads AGENTS.md, plans, snapshots Open SGID, writes the SQL, fails the README check, fixes it, and lists four schools"></video>
+      <div style="display:grid;gap:12px">
+        <p>In the recorded run on December 5, 2026, a hook ran the project’s check after every file the agent wrote, and the agent also put the check at the end of the run script it wrote. That is where it failed: the results were written but the README wasn’t yet, so the check reported that the README didn’t name EPSG:26912, Open SGID, or straight-line distance. Claude Code folds that output to “1 failed”, so the video shows the message in a red box, copied from the session log. The message went straight back to the agent; it finished checking its numbers, wrote the README to cover all three, and the check passed. No one stepped in.</p>
+        <div class="stats"><div class="stat"><b>3.6 min</b><span class="small">agent time, plan and build</span></div><div class="stat"><b>4</b><span class="small">schools, matching the answer key</span></div><div class="stat"><b>$1.08</b><span class="small">model cost</span></div></div>
+        <figure style="margin:0;display:grid;gap:6px" aria-label="Where the 12 minutes 56 seconds went: 1 minute 43 seconds planning, 9 minutes 18 seconds waiting for my go-ahead, 1 minute 55 seconds building">
+          <svg viewBox="0 0 600 76" role="img" style="width:100%;height:auto;font-family:var(--mono, monospace);font-size:12px">
+            <title>Run 2 on the clock: planning 1:43, waiting for a person 9:18, building 1:55</title>
+            <rect x="0" y="8" width="79.6" height="26" style="fill:var(--accent)"/>
+            <rect x="79.6" y="8" width="431.5" height="26" style="fill:var(--surface-2);stroke:var(--line)"/>
+            <rect x="511.1" y="8" width="88.9" height="26" style="fill:var(--cool)"/>
+            <line x1="561.4" y1="4" x2="561.4" y2="38" style="stroke:var(--bad);stroke-width:2.5"/>
+            <text x="2" y="52" style="fill:var(--ink)">plan 1:43</text>
+            <text x="295" y="26" style="fill:var(--muted)" text-anchor="middle">waiting for me to read the plan · 9:18</text>
+            <text x="598" y="52" style="fill:var(--ink)" text-anchor="end">build 1:55</text>
+            <text x="561.4" y="68" style="fill:var(--bad)" text-anchor="middle">check failed</text>
+          </svg>
+          <figcaption class="small">Twelve minutes and 56 seconds from my first message to the answer, from the session log. Most of the clock was mine.</figcaption>
+        </figure>
+        <p class="small">Claude Code 2.1.337 with Opus 5.5 on a personal account. The video skips the minutes it sat waiting for my go-ahead. Step through this same run in the <a href="lab/replay.html">session replay</a>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="block">
+    <p class="eyebrow">The answer, checked</p>
+    <h3>Four schools, the same four computed separately</h3>
+    <div class="figure-scroll"><table class="tbl">
+      <thead><tr><th>School</th><th>Nearest local park</th><th>Straight-line distance</th></tr></thead>
+      <tbody>
+        <tr><td>William Penn School</td><td>Millcreek Common</td><td class="n">1,193 m</td></tr>
+        <tr><td>James E. Moss School</td><td>Hillview Basin</td><td class="n">1,011 m</td></tr>
+        <tr><td>Upland Terrace School</td><td>Mt Olympus Stake Ball Park</td><td class="n">911 m</td></tr>
+        <tr><td>Oakridge School</td><td>Olympus Hills Park</td><td class="n">909 m</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">I computed the answer in PostGIS before running the agent, so I knew what right looked like; the run matched. Next closest under the line: Eastwood School, 766 m. What it can’t tell you: straight-line distance isn’t walking distance or distance to an entrance, and the README says so.</p>
+  </div>
+  <div class="block">
+    <p class="eyebrow">The payoff</p>
+    <h3>One more request: a print map and a web map</h3>
+    <div class="grid2" style="align-items:start">
+      <div style="display:grid;gap:10px"><img class="shot" src="media/run5-print.webp" alt="The agent’s 17 by 11 inch print map: 4 of 19 Millcreek schools are more than half a mile from a local park, with legend, scale bars in km and miles, north arrow and credit line"><p class="small"><b>17 × 11 PDF in EPSG:26912.</b> Scale bar, north arrow, legend, the four schools labeled. Check the scale bar against a known width: Millcreek is 12,210 m east to west.</p></div>
+      <div style="display:grid;gap:10px"><img class="shot" src="media/run5-web.webp" alt="The agent’s web map on an OpenFreeMap basemap, with the popup for William Penn School: nearest park Millcreek Common, 1,193 m (0.74 mi)"><p class="small"><b>MapLibre web map.</b> GeoJSON in EPSG:4326, drawn in Web Mercator like every web map. A check script fails any coordinate outside Millcreek plus about 10 km, which catches UTM meters left in a GeoJSON file.</p></div>
+    </div>
+    <p class="small">Recorded December 5, 2026: same snapshot, same four schools, 7½ minutes and $1.97. Laid across the city on the PDF, the scale bar reads about 12.2 km. Basemap: OpenFreeMap.</p>
+  </div>
+</div></section>
+
+<!-- ACT 3 -->
+<section class="act" id="act3"><div class="wrap">
+  <div class="act-head"><span class="act-num">4</span><h2>Five habits</h2><p>Each habit comes with one real example. They line up with the tool makers’ published advice, such as <a href="https://code.claude.com/docs/en/best-practices">Claude Code’s best practices</a>: plan first, tell it what it can’t see, give it a check to run, and put hard rules in settings.</p></div>
+
+  <div class="block" id="h1">
+    <p class="eyebrow">Habit 1 · Write it down</p>
+    <h3>What the Day 10 brief contained</h3>
+    <div class="chips" id="briefChips" role="group" aria-label="Highlight part of the brief"></div>
+    <div class="code" id="briefCode"></div>
+    <p class="small">Excerpts from the shared “Beneath Japan” brief. The full prompt is on the <a href="https://buschbrian.github.io/notes/beneath-japan-one-prompt/">Day 10 page</a>.</p>
+  </div>
+
+  <div class="block" id="h1b">
+    <p class="eyebrow">Habit 1 · Must hold, or expect and review</p>
+    <h3>Two kinds of rules in an instructions file</h3>
+    <div class="grid2" style="align-items:start">
+      <div class="card"><span class="tag bad">Must hold</span><h4>Errors to fix before anyone uses the result</h4><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Measure in EPSG:26912, meters</li><li>Pick schools by the boundary, not the city field</li><li>Never write to the source data</li></ul></div>
+      <div class="card"><span class="tag cool">Expect, then review</span><h4>Surprises a person should look at</h4><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>A school inside a park is 0 m away</li><li>A park across the city line may be the nearest</li><li>Counts far from last year’s</li></ul></div>
+    </div>
+    <p class="prose muted">The distinction is Bill Dollins’s: break a hard rule and it’s an error; break an expectation and it goes to a person, because it might be the finding. “Much of the design work lies in deciding which relations express requirements that must be satisfied and which express expectations whose exceptions warrant review.” His other line names our edge: “Much of this knowledge is explicit, rule-governed, and checkable.” Build your own file in the <a href="lab/agents-md.html">AGENTS.md builder</a>.</p>
+  </div>
+
+  <div class="block" id="h2">
+    <p class="eyebrow">Habit 2 · Check the work</p>
+    <h3>All eight looked finished</h3>
+    <div class="maps">
+      <div class="thumbs" id="thumbs"></div>
+      <div class="panel mapview" id="mapView" aria-live="polite"></div>
+    </div>
+    <p class="small">A second model reviewing read-only catches different mistakes. A person still decides.</p>
+  </div>
+
+  <div class="block" id="h2b">
+    <p class="eyebrow">Habit 2 · A mistake, caught by plain code</p>
+    <h3>Three answers to the same distance</h3>
+    <p class="prose muted">Data handed over as GeoJSON for a web map is always longitude and latitude (<a href="https://www.rfc-editor.org/rfc/rfc7946">RFC 7946</a>). Run 3 measures one known distance, Canyon Rim Academy to the nearest park, three ways.</p>
+    <div class="stats"><div class="stat"><b>0.00093</b><span class="small">measured on the GeoJSON as-is: degrees, not meters</span></div><div class="stat"><b>0.0 m</b><span class="small">reprojected with longitude and latitude swapped (DuckDB’s default axis order)</span></div><div class="stat"><b>84.0 m</b><span class="small">correct in EPSG:26912 (the recorded run, December 5), against 84 m from PostGIS</span></div></div>
+    <p class="small">Two small scripts I wrote catch both mistakes: a guard that refuses any layer not in projected meters (it rejects degrees, Web Mercator and feet), and a control that checks the one known distance within 5 m. Neither mistake looks like an error unless something checks.</p>
+  </div>
+
+  <div class="block" id="verifiers">
+    <p class="eyebrow">Habit 2 · What the research says</p>
+    <h3>Guardrails today, verifiers tomorrow</h3>
+    <div class="grid2" style="align-items:start">
+      <div style="display:grid;gap:12px">
+        <p class="small"><b>A dated snapshot, not a ranking.</b> Benchmarks in this field go stale in months: by December most of the models below already have newer versions. Read it for the failure pattern on the right, not for which model won.</p>
+        <p><a href="https://arxiv.org/abs/2608.01645">GISAgentBench</a> (Pothuri and others, August 2026) built 349 tasks from real GIS Stack Exchange questions on public data, each with an exact expected output, and ran six models in one fixed open-source toolkit (128 tools over QGIS, GDAL, GeoPandas and others).</p>
+        <div class="figure-scroll"><table class="tbl" style="min-width:0">
+          <thead><tr><th>Model</th><th>Exactly right</th></tr></thead>
+          <tbody><tr><td>Gemini 3.1 Pro</td><td class="n">32.7%</td></tr><tr><td>Claude 4.6 Opus</td><td class="n">29.5%</td></tr><tr><td>DeepSeek V4 Pro</td><td class="n">27.5%</td></tr><tr><td>GPT-5.4</td><td class="n">22.9%</td></tr><tr><td>Qwen3.6 27B</td><td class="n">17.8%</td></tr><tr><td>GPT-OSS 120B</td><td class="n">12.3%</td></tr></tbody>
+        </table></div>
+        <p class="small">A preprint; one run per task; models in a fixed toolkit, not Claude Code or Codex as products; no ArcPy. The paper reports that most models’ outputs were close to the ground truth.</p>
+      </div>
+      <div style="display:grid;gap:12px">
+        <p><b>Why they failed</b>, across 1,381 wrong answers (a run can have several):</p>
+        <div class="figure-scroll"><table class="tbl" style="min-width:0">
+          <tbody><tr><td>A required step left out</td><td class="n">28.3%</td></tr><tr><td>Steps in the wrong order</td><td class="n">18.4%</td></tr><tr><td>Redoing work already done</td><td class="n">14.4%</td></tr><tr><td>The wrong tool for the step</td><td class="n">13.4%</td></tr><tr><td>A parameter or formula error</td><td class="n">7.8%</td></tr><tr><td>A CRS or reprojection gap</td><td class="n">2.8%</td></tr></tbody>
+        </table></div>
+        <p class="small">The top failures are workflow failures, not projections. That’s an argument for reading the plan, not only for a CRS check.</p>
+      </div>
+    </div>
+    <div class="cards3">
+      <div class="card"><span class="tag cool">Before it plans</span><h4>What should come out?</h4><p class="small">Rows, key, units, extent, written down first. Our “Done means.”</p></div>
+      <div class="card"><span class="tag">Before it runs</span><h4>Do the steps fit together?</h4><p class="small">Inputs, units, coordinate systems. Our CRS guard.</p></div>
+      <div class="card"><span class="tag good">After it runs</span><h4>Does it add up?</h4><p class="small">Empty results, odd counts, one known answer. Our control distance.</p></div>
+    </div>
+    <p class="small">The three tiers are from Dollins’s post. By his definition our scripts are guardrails, not neuro-symbolic reasoning: “a hard-coded guardrail that vetoes certain tool calls constrains the neural component without reasoning.” Researchers are working on verifiers that check every plan against GIS rules; until then, we write the checks by hand. Scoring matters too: <a href="https://arxiv.org/abs/2610.09112">GeoNatureAgent</a> (October 2026) found strict scoring puts the best model 24 to 36 points below the 85 to 97% reported on other GIS benchmarks.</p>
+  </div>
+
+  <div class="block" id="h3">
+    <p class="eyebrow">Habit 3 · Plain code first, a person at the gate</p>
+    <h3>Ten years of council agendas, one development-activity layer</h3>
+    <div class="stats"><div class="stat"><b>1,538</b><span class="small">public agendas and minutes since 2016</span></div><div class="stat"><b>607</b><span class="small">development cases found, matched to county parcels</span></div><div class="stat"><b>Every case</b><span class="small">waits for a person before it goes public</span></div></div>
+    <div class="panel"><div class="figure-scroll"><svg class="diagram" id="pipeSvg" viewBox="0 0 1000 170" role="img" aria-label="Pipeline: harvest, parse with plain code, a person reviews, publish approved cases, watch daily"></svg></div>
+    <ol class="steps" id="pipeDetail"></ol></div>
+  </div>
+
+  <div class="block" id="h4">
+    <p class="eyebrow">Habit 4 · Work on copies</p>
+    <h3>A safe pattern for ArcGIS Online and Enterprise data</h3>
+    <div class="panel"><div class="figure-scroll"><svg class="diagram" id="patSvg" viewBox="0 0 1000 170" role="img" aria-label="Pattern: read-only source, local snapshot, agent works on a branch, you review, scripted publish to staging and a filtered public view, with checks on every run"></svg></div>
+    <ol class="steps" id="patDetail"></ol>
+    <p class="everyrun"><b>Every run</b> checks schema, counts and geometry, and fails if a private field shows up. The agent only ever reads the scrubbed copy.</p></div>
+  </div>
+
+  <div class="block" id="h5">
+    <p class="eyebrow">Habit 5 · Read before you run</p>
+    <h3>Telling a good repo or skill from a risky one</h3>
+    <div class="grid2">
+      <div class="check" id="checklist"></div>
+      <div class="copybox">
+        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        <p class="small" id="meterText"></p>
+        <label for="reviewPrompt" class="small">Or have Claude read it first. Copy this prompt:</label>
+        <textarea id="reviewPrompt" readonly>Before I install anything from this repository, read every file in it. Tell me in plain English what it does, what permissions, tools and network access it needs, what scripts it would run, and anything that looks risky or unclear. Don't run, install or change anything.</textarea>
+        <div class="row"><button class="btn" id="copyReview" type="button">Copy prompt</button><span class="toast" id="copyReviewMsg" aria-live="polite"></span></div>
+        <div class="card"><span class="tag">My own mistake</span><p>I added a popular skill pack to three repos before reading it closely. It added about 60,000 tokens of skill descriptions and tools to every session, before I typed a word. Now I cherry-pick the few I need, and read and scan them first.</p></div>
+        <div class="card"><span class="tag cool">Scan your own, too</span><p>A scanner (NVIDIA’s SkillSpector) gave me flags to read, and found one of my own agents claimed read-only but wasn’t.</p></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ACT 4 -->
+<section class="act" id="act4"><div class="wrap">
+  <div class="act-head"><span class="act-num">5</span><h2>At work</h2><p>The same habits at the city, with the city’s approved tools; what other GIS people are doing; and the personal sandbox where most of the habits were learned.</p></div>
+  <div class="block">
+    <h3>At the city: a narrower lane</h3>
+    <div class="lanes">
+      <div><b>Vendors</b><span>Anthropic and OpenAI only, on city Team plans. OpenAI approved 2024; Claude approved July 2026.</span></div>
+      <div><b>Laptop</b><span>Permission bypass off, deny rules on secret files, one browser tool, no personal agent setup.</span></div>
+      <div><b>Data</b><span>City data stays in city systems. No credentials or resident information in prompts, files or git.</span></div>
+      <div><b>Records</b><span>GRAMA: the content decides what is a record, not the tool or the device.</span></div>
+      <div><b>Review</b><span>Agents commit to a branch and never push. A person reads every diff and approves every publish.</span></div>
+    </div>
+  </div>
+  <div class="block">
+    <h3>City work in practice</h3>
+    <div class="cards3">
+      <div class="card"><span class="tag">Lidar tree canopy</span><h4>An offline workstation</h4><p>61 tiles classified in ArcGIS Pro. The agent built the pipeline around Esri's classifier; a blind audit agreed on 26 of 40 samples, so nothing is accepted automatically. Outputs are labelled unvalidated.</p></div>
+      <div class="card"><span class="tag">Accessibility</span><h4>Check the source</h4><p>A briefing on the ADA web rule still said the deadline had passed; the Federal Register showed DOJ’s interim final rule (<a href="https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web">91 FR 20902</a>, April 2026) moved it to April 26, 2027 for public entities of 50,000 or more; the extension is being challenged in court. Then a text-only, keyboard-first parcel lookup, designed toward WCAG 2.1 AA; screen-reader testing still to do.</p></div>
+      <div class="card"><span class="tag">ArcGIS Pro layouts</span><h4>Learning C# along the way</h4><p>A Pro 3.7 add-in and a Python toolbox that share one placement engine, kept identical by 47 tests, built by someone who had never written C#.</p></div>
+    </div>
+  </div>
+  <div class="block">
+    <p class="eyebrow">Outside my desk</p>
+    <h3>Other GIS people doing this work</h3>
+    <p class="prose muted">Eight examples from other practitioners, governments, researchers and vendors, found in November 2026. The Cloud-Native Geospatial Forum at Snowbird in October even had a session asking whether that community should build its own geospatial agentic harness. Each card says what kind of source it is: vendor and self-reported results are claims, not independent evaluations.</p>
+    <div class="bz-grid">
+      <div class="card"><span class="tag good">Practitioner · CNG Forum</span><h4>Ujaval Gandhi: a rules file, then explicit checks</h4><p class="small">Recorded at the forum: an agents.md that steers the agent to trusted libraries (GeoPandas, Xarray, rioxarray), explicit checks such as where a hotspot should appear, and a warning that agents “will always produce something.”</p><a class="small" href="https://mapscaping.com/podcast/agentic-coding-for-gis-people/">MapScaping, November 2026 ↗</a></div>
+      <div class="card"><span class="tag good">Open project · CNG Forum</span><h4>Portolan: data catalogs written for agents</h4><p class="small">A serverless spatial data infrastructure where every catalog must ship READMEs and AGENTS.md files. Its demo has an agent publishing ten Open Data Philly housing datasets. Early stage, by its own account.</p><a class="small" href="https://cloudnativegeo.org/blog/2026/09/introducing-portolan/">CNG blog, September 2026 ↗</a></div>
+      <div class="card"><span class="tag good">Practitioner · CNG Forum</span><h4>Ian Schuler: make data reachable</h4><p class="small">“If your data isn’t available to agents, it just won’t be part of the conversation anymore.” His guardrail: the agent fetches real data rather than inventing the answer. The episode was sponsored by the forum.</p><a class="small" href="https://mapscaping.com/podcast/the-great-retooling/">MapScaping, June 2026 ↗</a></div>
+      <div class="card"><span class="tag cool">Government · independent reporting</span><h4>Maricopa County’s “Mari”</h4><p class="small">IBM Watson agents call Esri GIS tools for nearest-facility and parcel lookups. Tested on 11,000 prompts, live since June 2026, 12,000+ questions. Staff review conversations in a curation dashboard; they’re purged after about 13 months.</p><a class="small" href="https://statescoop.com/cities-ai-chatbots-dimension-geography/">StateScoop, August 2026 ↗</a></div>
+      <div class="card"><span class="tag cool">Government · independent reporting</span><h4>DC Compass</h4><p class="small">Plain-language questions and maps over more than 700 public datasets on the District’s Esri-based open data. The city’s technology office still calls it a beta, and the reporting flags making sure answers match official data.</p><a class="small" href="https://statescoop.com/cities-ai-chatbots-dimension-geography/">StateScoop, August 2026 ↗</a></div>
+      <div class="card"><span class="tag">Vendor research</span><h4>Google’s Geospatial Reasoning agent</h4><p class="small">Plans multi-step analysis across Earth Engine and weather, flood and population models, and shows its plan and sources so experts can check them: “a strong first draft for experts to review and build on, not a final answer.” Results are self-reported.</p><a class="small" href="https://research.google/blog/putting-earth-ai-to-work-geospatial-agents-for-our-planets-biggest-challenges/">Google Research, October 2026 ↗</a></div>
+      <div class="card"><span class="tag bad">Preprint · the caution</span><h4>“Trust Before Autonomy”</h4><p class="small">A review of 12 agentic Earth-observation and GIS benchmark studies: only one repeated its runs, none measured whether agents know when they’re unsure, and task success ran up to 54 points ahead of correct tool use. “Current evidence justifies assistive roles only.”</p><a class="small" href="https://arxiv.org/abs/2610.18789">arXiv, October 2026 ↗</a></div>
+      <div class="card"><span class="tag">Vendor interview</span><h4>Esri’s plans</h4><p class="small">Native MCP in ArcGIS Enterprise from November 2026 and ArcGIS Online in early 2027; agents limited “by design … to avoid people from making the wrong calls,” with a person kept in the loop.</p><a class="small" href="https://www.xyht.com/cartography-2/agentic-ai-has-to-know-where-it-is/">xyHt, October 2026 ↗</a></div>
+    </div>
+  </div>
+
+  <div class="block" id="datacard">
+    <p class="eyebrow">Making the case at work</p>
+    <h3>Before an agent reads a layer</h3>
+    <div class="lanes">
+      <div><b>Steward</b><span>Who stewards it? A name, not a department.</span></div>
+      <div><b>Copy</b><span>Which copy, from when? Dated, so a result can be traced.</span></div>
+      <div><b>Coordinates</b><span>The EPSG code, written down.</span></div>
+      <div><b>Limits</b><span>What can’t it tell you? Known traps, like a mailing-city field.</span></div>
+      <div><b>Terms</b><span>License and records rules.</span></div>
+      <div><b>Agents</b><span>May an AI agent read it? Yes, a scrubbed copy, or no, and who decided.</span></div>
+    </div>
+    <p class="small">Fill one in with the <a href="lab/data-card.html">data card</a>. Make the safe path the easy one: a short list of approved tools and an easy way to ask for more beats a ban that pushes people to personal accounts.</p>
+  </div>
+
+  <div class="block">
+    <h3>The sandbox: Western Water Dashboard</h3>
+    <div class="grid2" style="align-items:center">
+      <img class="shot" src="media/wwd.webp" alt="Western Water Dashboard showing 424 western reservoirs as circles sized by capacity and colored by percent full">
+      <div style="display:grid;gap:16px">
+        <div class="stats"><div class="stat"><b>1,170</b><span class="small">commits since July 23, 2026</span></div><div class="stat"><b>124</b><span class="small">merged pull requests</span></div><div class="stat"><b>424</b><span class="small">reservoirs, 11 states, daily</span></div></div>
+        <p>A personal project on the ArcGIS Maps SDK for JavaScript and Calcite. Every reservoir is admitted by a written ruling, and every change goes through a branch, tests and a review.</p>
+        <p class="small">Shaped by <a href="https://code.claude.com/docs/en/best-practices">Anthropic’s best practices</a>, Boris Cherny’s workflow (<a href="https://www.infoq.com/news/2026/01/claude-code-creator-workflow">InfoQ</a>), <a href="https://github.com/addyosmani/agent-skills">Addy Osmani’s agent-skills</a>, the community <a href="https://github.com/multica-ai/andrej-karpathy-skills">Karpathy guidelines</a> and <a href="https://github.com/mattpocock/skills">Matt Pocock’s skills</a>. <a href="https://buschbrian.github.io/western-water-dashboard/">Open the dashboard</a>.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ACT 5 -->
+<section class="act" id="act5"><div class="wrap">
+  <div class="act-head"><span class="act-num">6</span><h2>Responsibility</h2><p>Questions to ask any AI vendor, with one vendor’s published answers as of November 25, 2026. Terms change; check your own agreement.</p></div>
+  <div class="block">
+    <div class="vq">
+      <div class="vq-list" id="vqList" role="group" aria-label="Questions"></div>
+      <div class="panel vq-a" id="vqAnswer" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="block">
+    <h3>Four habits of AI fluency</h3>
+    <p class="prose muted">From Anthropic Academy’s free course <a href="https://anthropic.skilljar.com/ai-fluency-framework-foundations">AI Fluency: Framework &amp; Foundations</a>, developed with Rick Dakan and Joseph Feller. Short summaries in my words.</p>
+    <div class="fourd">
+      <div class="card"><b>D</b><h4>Delegation</h4><p>Deciding what work goes to AI and what stays with you.</p></div>
+      <div class="card"><b>D</b><h4>Description</h4><p>Telling the AI clearly what you want, and how.</p></div>
+      <div class="card"><b>D</b><h4>Discernment</h4><p>Judging the output, and the process behind it, critically.</p></div>
+      <div class="card"><b>D</b><h4>Diligence</h4><p>Using AI responsibly, and being honest about its part in the work.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- TRY IT -->
+<section class="act" id="start"><div class="wrap">
+  <div class="act-head"><span class="act-num">7</span><h2>Your first session</h2><p>A low-risk first week: public data, whatever agent your organization approves, an empty folder, rules written down first, and a plan before any code.</p></div>
+  <div class="block" id="three-tools">
+    <p class="eyebrow">Use what your organization approves</p>
+    <h3>Three tools, the same habits</h3>
+    <div class="figure-scroll"><table class="tbl">
+      <thead><tr><th></th><th>Claude Code</th><th>Codex CLI</th><th>Antigravity CLI (Google)</th></tr></thead>
+      <tbody>
+        <tr><td>Instructions file</td><td>CLAUDE.md; put <code>@AGENTS.md</code> in it</td><td>AGENTS.md</td><td>AGENTS.md</td></tr>
+        <tr><td>Plan first</td><td>Shift+Tab to plan mode, or <code>--permission-mode plan</code></td><td>Ask for a plan before any edits</td><td><code>agy --mode plan</code></td></tr>
+        <tr><td>Repeatable job</td><td><code>claude -p "…"</code></td><td><code>codex exec "…"</code></td><td><code>agy -p "…"</code></td></tr>
+        <tr><td>Pick up where you left off</td><td><code>claude -c</code> or <code>claude -r</code></td><td><code>codex resume</code></td><td><code>agy -c</code> or <code>agy --conversation &lt;id&gt;</code></td></tr>
+        <tr><td>Hard limits</td><td>allow, ask and deny rules in <code>.claude/settings.json</code></td><td><code>-s read-only</code> or <code>workspace-write</code>; <code>-a on-request</code></td><td>permission rules in its settings; <code>--sandbox</code> restricts the terminal; avoid <code>--dangerously-skip-permissions</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2" style="align-items:start">
+      <p class="small">Google replaced Gemini CLI with Antigravity CLI on June 18, 2026 (<a href="https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/">announcement</a>, <a href="https://antigravity.google/docs/gcli-migration">migration guide</a>). Gemini CLI still runs on paid API keys and Gemini Code Assist Standard and Enterprise. GitHub Copilot in VS Code also reads AGENTS.md (<a href="https://code.visualstudio.com/docs/copilot/customization/custom-instructions">docs</a>).</p>
+      <p class="small">Checked against each tool’s own help: Claude Code 2.1.332 and Codex 0.172.0 on November 30, Antigravity CLI 1.5.21 on December 2, 2026 (it loaded a project AGENTS.md in a test). Flags change; run <code>--help</code> on yours.</p>
+    </div>
+  </div>
+
+  <div class="block" id="tips">
+    <h3>Tips that carry across tools</h3>
+    <ol class="steps list">
+      <li><b>Start every folder with a short AGENTS.md:</b> goal, data, coordinates with the EPSG code, known traps, rules, and what done means.</li>
+      <li><b>Plan first, and read the plan.</b> Most benchmark failures were a missing step or steps out of order; the plan is where you catch them.</li>
+      <li><b>Give it a check it can run.</b> In Claude Code, a hook can run your check after every edit; exit code 2 sends the message back to the agent.</li>
+      <li><b>Put hard rules in settings, not prose:</b> deny rules, sandbox modes, approval modes. Prose is a request; settings are enforced.</li>
+      <li><b>One task per session.</b> Clear between tasks; when a long session fills up, summarize it (<code>/compact</code> in Claude Code).</li>
+      <li><b>Work on copies and a branch.</b> The agent commits; you read the diff and push.</li>
+      <li><b>Trust a new folder deliberately.</b> Claude Code ignores a folder’s permission rules and hooks until you accept its trust prompt.</li>
+      <li><b>Save what worked</b> into the AGENTS.md or a skill, so next time starts there.</li>
+    </ol>
+  </div>
+
+  <div class="block" id="learn">
+    <p class="eyebrow">Keep learning</p>
+    <h3>Ask it to teach you, then check</h3>
+    <div class="grid2" style="align-items:start">
+      <div class="kit"><div class="row"><b>Prompts for learning</b><button class="btn ghost" type="button" data-copy="tplLearn">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplLearn">Explain this script line by line. Then tell me how
+you'd check it's right, and what would fool that check.
+
+I'm a GIS analyst new to DuckDB. Before you write
+anything, explain the three ideas I need to follow
+your plan.
+
+What did you assume that I didn't tell you? List each
+assumption and how I could confirm it.
+
+Before I approve this, quiz me with three questions
+about what the code will do.</pre></div>
+      <div style="display:grid;gap:12px">
+        <p><b>Right-size the model.</b> You don’t always need the 60-inch chainsaw.</p>
+        <div class="lanes">
+          <div><b>Routine</b><span>Cleanup, extraction, research summaries: a smaller, cheaper model is often enough, and sometimes better.</span></div>
+          <div><b>Building</b><span>Scripts with checks: a mid-tier model.</span></div>
+          <div><b>Hard calls</b><span>Design, tricky bugs, review: the top tier.</span></div>
+        </div>
+        <p class="small">Once you’re comfortable, try a cheaper model on a task you know well and see where it trips. In one GIS benchmark this year, the two smaller open models finished fewer tasks and made three to four times as many tool-call errors (12.0% and 9.5%, against 2.9 to 4.3% for the rest). Keep the checks on.</p>
+      </div>
+    </div>
+  </div>
+  <div class="block">
+    <div class="grid2" style="align-items:start">
+      <video class="video" src="media/demo.mp4" poster="media/demo-still.jpg" muted loop playsinline controls aria-label="A real run: an empty folder, a short AGENTS.md, Claude Code planning and then building a map of 2025 Utah earthquakes"></video>
+      <div style="display:grid;gap:12px">
+        <p><b>A real run, November 25, 2026.</b> Claude Code 2.1.330 with Sonnet 5.5, headless. The plan took 57 seconds and asked three questions: what to count, whether to include mine blasts, and which time zone. The build took 2 minutes 12 seconds.</p>
+        <div class="stats"><div class="stat"><b>50</b><span class="small">events in the saved file</span></div><div class="stat"><b>−30</b><span class="small">14 mine blasts, 16 outside Utah</span></div><div class="stat"><b>20</b><span class="small">earthquakes mapped</span></div></div>
+        <p class="small">The agent checked its own counts with a second script, but that script used the same outline. Below, the same saved file is redrawn in your browser so you can check it yourself.</p>
+      </div>
+    </div>
+  </div>
+  <div class="block">
+    <p class="eyebrow">Check the work yourself · watch the projection</p>
+    <h3>The demo’s data, drawn from scratch</h3>
+    <p class="prose muted">The agent drew its map in longitude and latitude, with a one-line stretch so Utah didn’t look squashed. That’s fine for a picture this size, but it isn’t a projection, and the same habit in a measurement is one of the most common quiet mistakes in agentic GIS work. Switch projections and watch what happens to the same six corners and 50 events. Every projection is drawn at one scale, over a dashed UTM outline, so the size differences are real.</p>
+    <p class="prose"><b>Name the EPSG code in AGENTS.md. Don't measure flat in degrees or Web Mercator: use geodesic tools or project first. Check one known distance by hand.</b> Equal-area fixes area, not length.</p>
+    <div class="chips" id="qkProj" role="group" aria-label="Map projection"></div>
+    <div class="qk">
+      <div class="panel qk-map">
+        <svg id="qkSvg" viewBox="0 0 520 560" role="img" aria-label="Utah outline drawn from six corner coordinates in the chosen projection, with 2025 earthquakes of magnitude 2.5 and up from the USGS catalog"></svg>
+        <div class="qk-tip" id="qkTip" hidden></div>
+        <div class="qk-legend" aria-hidden="true"><span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="currentColor" stroke-width="2"/></svg>Chosen projection</span><span><svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--cool)" stroke-width="2" stroke-dasharray="4 3"/></svg>UTM 12N, same scale</span></div>
+      </div>
+      <div class="qk-side">
+        <div class="card" style="gap:6px"><span class="tag cool" id="qkProjName"></span><p class="small" id="qkProjNote"></p>
+          <div class="stats" style="margin-top:6px"><div class="stat"><b id="qkArea"></b><span class="small">outline area, measured flat <span class="tag" id="qkAreaErr"></span></span></div><div class="stat"><b id="qkLen"></b><span class="small">southern border <span class="tag" id="qkLenErr"></span></span></div></div>
+          <p class="small" id="qkTrue"></p>
+        </div>
+        <div class="row"><button class="btn" id="qkDraw" type="button">Draw it from scratch</button><span class="small mono" id="qkDate"></span></div>
+        <div class="check qk-toggles">
+          <label for="qkShowBlast"><input type="checkbox" id="qkShowBlast"><span>Show the 14 mining blasts the script removed</span></label>
+          <label for="qkShowOut"><input type="checkbox" id="qkShowOut"><span>Show the 16 earthquakes outside the outline</span></label>
+        </div>
+        <label for="qkMag" class="small">Smallest magnitude shown: <b id="qkMagVal">2.5</b></label>
+        <input type="range" id="qkMag" min="2.5" max="4.2" step="0.1" value="2.5">
+        <div class="stats"><div class="stat"><b id="qkCount">20</b><span class="small">shown</span></div><div class="stat"><b>50</b><span class="small">in the saved USGS file</span></div></div>
+        <p class="small">Hover or tab to a dot for its place, magnitude and date. The outline uses six rounded corner coordinates, so it is a sketch; the authoritative boundary is UGRC’s SGID state boundary. Data: <a href="https://earthquake.usgs.gov/fdsnws/event/1/">USGS earthquake catalog</a>, saved November 25, 2026. Projection math runs in your browser (GRS80 ellipsoid).</p>
+      </div>
+    </div>
+    <div class="card"><span class="tag bad">Projection traps to put in your AGENTS.md</span>
+      <ul class="small" style="margin:4px 0 0;padding-left:18px;display:grid;gap:4px">
+        <li>Name the coordinate system for every input and output, with its EPSG code. Never let the agent guess.</li>
+        <li>Don’t measure distance, area or buffers flat in degrees or in Web Mercator. Use geodesic tools, or project to UTM, State Plane or an equal-area system first. Equal-area fixes area, not length.</li>
+        <li>Check axis order: some libraries and services expect latitude first, others longitude first.</li>
+        <li>Mind the datum (NAD27, NAD83, WGS84) and the units: US survey feet, international feet and meters are all in use.</li>
+        <li>Grid north is not true north away from a zone’s central meridian.</li>
+        <li>Check one known distance or area by hand before you trust the rest.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="block">
+    <h3>Starter kit</h3>
+    <p class="prose muted">The AGENTS.md is the demo’s with three changes: the SGID state boundary instead of six corners, a Coordinates section naming the EPSG codes, and pyproj allowed for the projection. The demo’s version named no coordinate system. Both scroll sideways if a line runs long.</p>
+    <div class="grid2">
+      <div class="kit"><div class="row"><b>AGENTS.md</b><button class="btn ghost" type="button" data-copy="tplAgents">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplAgents"># AGENTS.md: Utah earthquakes, 2025
+
+## Goal
+- One map: earthquakes in Utah during 2025, magnitude 2.5 and up.
+
+## Data
+- USGS earthquake catalog API, GeoJSON.
+- Utah outline: the SGID state boundary. No other downloads.
+- Save the raw response in data/ and never edit it.
+
+## Coordinates
+- Input is longitude and latitude (EPSG:4326).
+- Draw and measure in NAD83 / UTM zone 12N (EPSG:26912).
+- Use the SGID state boundary; six corners are for a sketch only.
+
+## Rules
+- Python standard library plus matplotlib and pyproj only.
+  One script.
+- Plan first, and wait for approval before writing files.
+- Work on a branch. Never push.
+
+## Done means
+- map.png exists, the printed count matches the saved data,
+  and the title states the dates and the magnitude cutoff.</pre></div>
+      <div class="kit"><div class="row"><b>SKILL.md</b><button class="btn ghost" type="button" data-copy="tplSkill">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplSkill">---
+name: parcel-check
+description: Compare parcel edits in the county export to
+  the county roll and list acreage differences for a
+  person to review. Use after any parcel edit in ArcGIS
+  Pro. Not for addresses or zoning.
+---
+
+# Parcel check
+
+Trigger: you finished a parcel edit and are about to say
+it is done.
+
+## Assumptions (set these per county)
+- Deeded and calculated acreage routinely differ.
+- Tolerance: differences over 5% or 0.5 acre, whichever
+  is larger. Set your own.
+
+## Steps
+1. Read the newest export in data/exports/. Never the live
+   service.
+2. Join on parcel ID. List parcels whose calculated and
+   deeded acreage differ beyond the tolerance.
+3. Write them to reports/parcel-check.csv as items for a
+   person to review, not as errors.
+
+## What this can't prove
+- It can't see edits that haven't been exported yet.
+- A difference is not an error. A person decides.
+
+## Done means
+- The report exists, the count is in your reply, and
+  nothing was written outside reports/.</pre></div>
+    </div>
+    <p class="small"><b>Git words:</b> branch = a separate working copy; diff = the changes, line by line; commit = a saved checkpoint; push = sending it to the shared copy. No git? A copied geodatabase plus a written change report does the same job.</p>
+  </div>
+</div></section>
+
+<!-- LAB -->
+<section class="act" id="lab"><div class="wrap">
+  <div class="act-head"><span class="act-num">◇</span><h2>Lab</h2><p>Five small interactives built from the demos. Each opens on its own page.</p></div>
+  <div class="block">
+    <div class="cards3">
+      <a class="card" href="lab/replay.html"><span class="tag">Session replay</span><h4>A real session, step by step</h4><p class="small">Each step tagged with the harness part it shows, including the moment a check failed and the agent answered it.</p></a>
+      <a class="card" href="lab/same-question.html"><span class="tag">Same question, twice</span><h4>The same silent defaults</h4><p class="small">One ArcPy request asked twice with no context, and the AGENTS.md lines that pin the defaults.</p></a>
+      <a class="card" href="lab/forking-paths.html"><span class="tag">Same data, different hot spots</span><h4>8 to 94 hot spots</h4><p class="small">1,138 Utah earthquakes from 2025 and three dials. “Commit first” hides the map until you choose.</p></a>
+      <a class="card" href="lab/agents-md.html"><span class="tag">AGENTS.md builder</span><h4>Write it down</h4><p class="small">Checks flag a missing EPSG code, degrees or Web Mercator, and no “done means”.</p></a>
+      <a class="card" href="lab/data-card.html"><span class="tag">Agent-ready data card</span><h4>May an AI agent read this?</h4><p class="small">The questions to answer before an agent reads a layer, opening with a real Open SGID layer.</p></a>
+    </div>
+  </div>
+</div></section>
+
+<section class="act" id="resources"><div class="wrap">
+  <div class="block">
+    <h2 style="font-size:clamp(26px,3.4vw,36px);font-weight:800">Resources</h2>
+    <div class="res">
+      <div><b>Anthropic</b><ul>
+        <li><a href="https://code.claude.com/docs/en/best-practices">Best practices for Claude Code</a></li>
+        <li><a href="https://code.claude.com/docs/en/skills">Agent Skills docs</a></li>
+        <li><a href="https://code.claude.com/docs/en/security">Claude Code security</a></li>
+        <li><a href="https://code.claude.com/docs/en/data-usage">Data usage</a></li>
+        <li><a href="https://www.anthropic.com/legal/aup">Usage Policy</a></li>
+        <li><a href="https://www.anthropic.com/constitution">Claude’s constitution</a></li>
+        <li><a href="https://www.anthropic.com/responsible-scaling-policy">Responsible Scaling Policy</a></li>
+        <li><a href="https://www.anthropic.com/transparency">Transparency hub and system cards</a></li>
+      </ul></div>
+      <div><b>Other vendors’ published answers</b><ul>
+        <li><a href="https://openai.com/enterprise-privacy/">OpenAI: Enterprise privacy</a></li>
+        <li><a href="https://openai.com/global-affairs/introducing-chatgpt-gov/">OpenAI: ChatGPT Gov</a></li>
+        <li><a href="https://support.google.com/a/answer/15706919">Google: Generative AI in Workspace Privacy Hub</a></li>
+        <li><a href="https://workspace.google.com/security/ai-privacy/">Google Workspace: generative AI security and compliance</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-privacy">Microsoft: Data, privacy and security for Copilot</a></li>
+      </ul></div>
+      <div><b>How AI is actually used (dated)</b><ul>
+        <li><a href="https://www.gallup.com/699797/indicator-artificial-intelligence.aspx">Gallup: AI use at work, August 2026</a></li>
+        <li><a href="https://icma.org/articles/pm-magazine/ai-adoption-state-and-local-government-what-drives-success-and-employee-confidence">ICMA / MissionSquare: state and local employees (surveyed Jan 2025)</a></li>
+        <li><a href="https://stackoverflow.blog/2026/05/27/agents-on-a-leash-agentic-ai-remains-mostly-monitored-at-work/">Stack Overflow: agents on a leash, May 2026</a></li>
+        <li><a href="https://www.anthropic.com/research/measuring-agent-autonomy">Anthropic: measuring agent autonomy, Feb 2026 (vendor)</a></li>
+        <li><a href="https://openai.com/index/the-state-of-enterprise-ai-2025-report/">OpenAI: State of Enterprise AI, Dec 2025 (vendor)</a></li>
+        <li><a href="https://www.govtech.com/workforce/nascio-2026-state-cio-survey-finding-a-path-to-ai-maturity">NASCIO 2026 State CIO Survey (GovTech)</a></li>
+      </ul></div>
+      <div><b>Skills and practice</b><ul>
+        <li><a href="https://github.com/anthropics/skills">anthropics/skills</a></li>
+        <li><a href="https://github.com/addyosmani/agent-skills">addyosmani/agent-skills</a></li>
+        <li><a href="https://github.com/mattpocock/skills">mattpocock/skills</a></li>
+        <li><a href="https://github.com/multica-ai/andrej-karpathy-skills">Karpathy guidelines (community)</a></li>
+        <li><a href="https://www.infoq.com/news/2026/01/claude-code-creator-workflow">How Claude Code’s creator works (InfoQ)</a></li>
+        <li><a href="https://agentskills.io">Agent Skills open format</a></li>
+      </ul></div>
+      <div><b>GIS agents: research and writing</b><ul>
+        <li><a href="https://blog.geomusings.com/2026/10/19/neuro-symbolic-ai-and-the-geospatial-workload/">Bill Dollins: Neuro-Symbolic AI and the Geospatial Workload</a></li>
+        <li><a href="https://davidgsmith.net/thoughts/the-case-for-neurosymbolic-ai-in-geospatial-workloads.html">David G. Smith: The Case for Neurosymbolic AI in Geospatial Workloads</a></li>
+        <li><a href="https://davidgsmith.net/thoughts.html">David G. Smith: Thoughts</a></li>
+        <li><a href="https://arxiv.org/abs/2608.01645">GISAgentBench (preprint)</a></li>
+        <li><a href="https://arxiv.org/abs/2610.18789">Trust Before Autonomy (preprint)</a></li>
+        <li><a href="https://arxiv.org/abs/2610.15750">Google Earth AI Geospatial Reasoning Agent report (preprint)</a></li>
+        <li><a href="https://arxiv.org/abs/2610.09112">GeoNatureAgent (preprint)</a></li>
+        <li><a href="https://mapscaping.com/podcast/agentic-coding-for-gis-people/">Agentic Coding for GIS People (MapScaping)</a></li>
+      </ul></div>
+      <div><b>Tools and data</b><ul>
+        <li><a href="https://code.claude.com/docs">Claude Code docs</a></li>
+        <li><a href="https://github.com/openai/codex">Codex CLI</a></li>
+        <li><a href="https://antigravity.google/docs">Google Antigravity CLI</a></li>
+        <li><a href="https://code.visualstudio.com/docs/copilot/customization/custom-instructions">VS Code Copilot: AGENTS.md and custom instructions</a></li>
+        <li><a href="https://docs.qgis.org/latest/en/docs/user_manual/processing/standalone.html">QGIS: qgis_process</a></li>
+        <li><a href="https://github.com/agrc/open-sgid">UGRC Open SGID</a></li>
+        <li><a href="https://duckdb.org/docs/stable/core_extensions/spatial/overview">DuckDB spatial</a></li>
+      </ul></div>
+      <div><b>Context</b><ul>
+        <li><a href="https://martinfowler.com/bliki/NovemberInflection.html">Martin Fowler: November Inflection</a></li>
+        <li><a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/">METR: Time Horizon 1.1</a></li>
+        <li><a href="https://www.youtube.com/watch?v=lNum1UFDYn0">Nick Saraev: AI harnesses, explained (video)</a></li>
+        <li><a href="https://arxiv.org/abs/2210.03629">ReAct: reasoning and acting (Yao and others, 2022)</a></li>
+        <li><a href="https://anthropic.skilljar.com/ai-fluency-framework-foundations">AI Fluency course</a></li>
+        <li><a href="https://claude.com/solutions/government">Claude for Government</a></li>
+        <li><a href="https://buschbrian.github.io/projects/">My 30 Day Map Challenge maps</a></li>
+      </ul></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>Brian Busch, GISP · Senior GIS Analyst, City of Millcreek, Utah · Prepared for the UGRC GISAC Innovation Subcommittee, December 15, 2026.</p>
+  <p>Personal notes. Not official guidance from the City of Millcreek or UGRC, and not an endorsement of any vendor. Map challenge work used public data and personal subscriptions.</p>
+</div></footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const el=(t,a={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v)}for(const c of kids)if(c!=null)e.append(c);return e};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+async function copyText(text,src,msg){try{await navigator.clipboard.writeText(text);msg.textContent='Copied.'}catch(e){if(src&&src.select){src.focus();src.select()}else{const r=document.createRange();r.selectNodeContents(src);const s=getSelection();s.removeAllRanges();s.addRange(r)}msg.textContent='Selected. Press Ctrl+C to copy.'}setTimeout(()=>msg.textContent='',3500)}
+
+/* contour hero */
+(function(){const c=$('#contours'),x=c.getContext('2d');let w,h,dpr,t=0;
+function f(px,py,tt){return Math.sin(px*1.7+tt*.6)*.9+Math.cos(py*2.1-tt*.4)*.8+Math.sin((px+py)*1.3+1.7)*.7+Math.cos(px*3.1-py*2.3+tt*.3)*.35+Math.sin(Math.hypot(px-2.2,py-1)*2.4-tt*.5)*.6}
+function size(){dpr=Math.min(devicePixelRatio||1,2);w=c.clientWidth;h=c.clientHeight;c.width=w*dpr;c.height=h*dpr}
+function draw(){const cs=getComputedStyle(document.documentElement);const col=cs.getPropertyValue('--contour').trim(),hi=cs.getPropertyValue('--contour-hi').trim();
+x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const step=14,nx=Math.ceil(w/step)+1,ny=Math.ceil(h/step)+1,g=new Float32Array(nx*ny);
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)g[j*nx+i]=f(i*step/220,j*step/220,t);
+for(let L=-2.6,k=0;L<=2.6;L+=.32,k++){x.strokeStyle=k%5===0?hi:col;x.lineWidth=k%5===0?1.3:.9;x.beginPath();
+for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=g[j*nx+i],b=g[j*nx+i+1],cc=g[(j+1)*nx+i+1],d=g[(j+1)*nx+i];const X=i*step,Y=j*step;const pts=[];
+const e=(v1,v2,x1,y1,x2,y2)=>{if((v1<L)!==(v2<L)){const r=(L-v1)/(v2-v1);pts.push([x1+(x2-x1)*r,y1+(y2-y1)*r])}};
+e(a,b,X,Y,X+step,Y);e(b,cc,X+step,Y,X+step,Y+step);e(cc,d,X+step,Y+step,X,Y+step);e(d,a,X,Y+step,X,Y);
+if(pts.length>=2){x.moveTo(pts[0][0],pts[0][1]);x.lineTo(pts[1][0],pts[1][1]);if(pts.length===4){x.moveTo(pts[2][0],pts[2][1]);x.lineTo(pts[3][0],pts[3][1])}}}
+x.stroke()}}
+size();draw();addEventListener('resize',()=>{size();draw()});
+if(!reduce){let last=0;const loop=ts=>{if(ts-last>90){t+=.012;draw();last=ts}requestAnimationFrame(loop)};requestAnimationFrame(loop)}})();
+
+/* nav highlight */
+const navLinks=[...document.querySelectorAll('.nav a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.act').forEach(s=>io.observe(s));
+
+/* data */
+const MODELS=[
+ {id:'opus',n:'Opus 5.5',r:'Trenches drawn and deep events ringed.',w:'Printed the wrong first author for its source.'},
+ {id:'sol',n:'Sol 6.1',r:'The handsomest dark plate.',w:'Its depth ramp runs backward: the deepest events are palest.'},
+ {id:'terra',n:'Terra 6.1',r:'Calm, with four clean classes.',w:'The thinnest argument of the eight.',weak:true},
+ {id:'sonnet',n:'Sonnet 5.5',r:'The most disciplined design, and the only peer-reviewed citation.',w:'Its findings are set tiny.',weak:true},
+ {id:'haiku',n:'Haiku 5.5',r:'The geography works.',w:'Its color ramp turns 87% of the events nearly black.'},
+ {id:'luna',n:'Luna 6',r:'',w:'A tiny map, and a legend that doesn’t match its dots.'},
+ {id:'grok',n:'Grok 4.7',r:'Careful, correct analysis.',w:'The ocean is filled with Antarctica’s polygon, so land and sea match.'},
+ {id:'fable',n:'Fable 5.2',r:'The map makes its argument on its own.',w:'The subtitle claims more than the data shows.'}];
+
+/* hook strip */
+const hs=$('#hookStrip');MODELS.forEach(m=>hs.append(el('img',{src:`media/day10-${m.id}.webp`,alt:`Beneath Japan poster by ${m.n}`})));
+
+/* timeline */
+const EV=[
+ ['2022-11-30','Nov 30, 2022','ChatGPT','The chat-window era starts: Python pasted out of a chat window, errors pasted back in.','chat','https://openai.com/index/chatgpt/'],
+ ['2023-03-14','Mar 14, 2023','GPT-4','arcpy and GDAL snippets that usually ran.','chat','https://openai.com/index/gpt-4/'],
+ ['2023-07-06','Jul 2023','Code Interpreter','The chat runs code on a file you upload.','chat',''],
+ ['2024-10-22','Oct 2024','A coding test jumps','The best published score on SWE-bench Verified, a test built from real repository bugs, climbs from 33% in August to 49%.','chat','https://www.anthropic.com/news/swe-bench-sonnet'],
+ ['2025-02-24','Feb 24, 2025','Claude Code preview','Agents move into the terminal: they read your files and run the code themselves.','agent','https://www.anthropic.com/news/claude-3-7-sonnet'],
+ ['2025-04-16','Apr 16, 2025','Codex CLI','OpenAI’s terminal agent ships.','agent',''],
+ ['2025-05-22','May 22, 2025','Claude Code generally available','Alongside Claude 4.','agent','https://www.anthropic.com/news/claude-4'],
+ ['2025-11-24','Nov 24, 2025','Claude Opus 4.5','The “November inflection”: agents start finishing real engineering work.','agent','https://martinfowler.com/bliki/NovemberInflection.html'],
+ ['2026-01-22','Jan 2026','Claude’s constitution','Anthropic publishes a new document describing how Claude is meant to think and behave.','agent','https://www.anthropic.com/constitution'],
+ ['2026-02-05','Feb 5, 2026','Claude Opus 4.6','A million-token context, and teams of agents.','agent','https://anthropic.com/news/claude-opus-4-6'],
+ ['2026-06-15','Jun 2026','Esri AI assistants','The ArcGIS Pro assistant beta opens to all users.','agent',''],
+ ['2026-07-20','Jul 2026','Claude approved at Millcreek','I start right after Esri UC in San Diego, and soon add a personal subscription.','city',''],
+ ['2026-09-22','Sep 2026','Opus 5.5 and GPT-6 Sol','Opus-class work at lower prices; OpenAI’s GPT-6 family lands.','agent',''],
+ ['2026-11-09','Nov 9, 2026','Claude Fable 5.2','And it keeps moving.','agent','']];
+const t0=Date.parse('2022-09-01'),t1=Date.parse('2026-12-31'),pct=d=>((Date.parse(d)-t0)/(t1-t0)*100);
+const tl=$('#tl');
+const ERA='2025-02-24';
+tl.append(el('div',{class:'era chat',style:`left:${pct('2022-11-30')}%;width:${pct(ERA)-pct('2022-11-30')}%`}));
+tl.append(el('div',{class:'era agent',style:`left:${pct(ERA)}%;width:${100-pct(ERA)}%`}));
+tl.append(el('span',{class:'eralabel',style:`left:${pct('2022-11-30')}%;color:var(--cool)`,text:'Chat window era: you run the code'}));
+tl.append(el('span',{class:'eralabel',style:`left:${pct(ERA)}%;color:var(--accent)`,text:'Agent era: the agent runs the code'}));
+['2023','2024','2025','2026'].forEach(y=>{const p=pct(y+'-01-01');tl.append(el('span',{class:'tick',style:`left:${p}%`}));tl.append(el('span',{class:'year',style:`left:${p}%`,text:y}))});
+const LANE_TOP=[47,83],lastX=[-1e9,-1e9];
+let tlSel=7;const evBtns=EV.map((e,i)=>{const x=pct(e[0])/100*720;let ln=lastX.findIndex(v=>x-v>=32);if(ln<0)ln=1;lastX[ln]=x;
+ if(ln>0)tl.append(el('span',{class:'stem',style:`left:${pct(e[0])}%;top:66px;height:${LANE_TOP[ln]-66}px`}));
+ const b=el('button',{class:'ev '+e[4],style:`left:${pct(e[0])}%;top:${LANE_TOP[ln]}px`,'aria-label':`${e[1]}: ${e[2]}`,'aria-pressed':'false',type:'button'});b.onclick=()=>showEv(i);tl.append(b);return b});
+function showEv(i){tlSel=(i+EV.length)%EV.length;evBtns.forEach((b,j)=>b.setAttribute('aria-pressed',j===tlSel));const tw=tl.parentElement;if(tw.scrollWidth>tw.clientWidth)tw.scrollLeft=evBtns[tlSel].offsetLeft-tw.clientWidth/2;const e=EV[tlSel];const d=$('#tlDetail');d.innerHTML='';
+ const prev=el('button',{class:'chip',type:'button','aria-label':'Previous milestone',text:'←'});prev.onclick=()=>showEv(tlSel-1);
+ const next=el('button',{class:'chip',type:'button','aria-label':'Next milestone',text:'→'});next.onclick=()=>showEv(tlSel+1);
+ const body=el('div',{},el('h4',{text:e[2]}),el('p',{class:'muted',text:e[3]}));if(e[5])body.append(el('p',{class:'small'},el('a',{href:e[5],text:'Source'})));
+ d.append(el('span',{class:'when',text:e[1]}),body,el('div',{class:'tl-nav'},prev,next))}
+showEv(7);
+
+/* loop */
+const LOOPS={'2023':{who:'You',sub:'carry the code',steps:['Ask the chat for a script','Copy it into ArcGIS Pro or IDLE','Run it, and copy the error','Paste the error back','Repeat until it runs'],gate:-1},
+ '2026':{who:'The agent',sub:'runs the loop',steps:['It reads the project and its instructions file','It plans, then writes the script and its tests','It runs them and reads the output','It fixes its own errors','You review the diff and approve, or send it back'],gate:4}};
+let era='2026',li=0,loopTimer;
+function renderLoop(){const L=LOOPS[era];const ol=$('#loopSteps');ol.innerHTML='';L.steps.forEach((s,i)=>ol.append(el('li',{class:i===L.gate?'gate':'',text:s})));$('#ringWho').textContent=L.who;$('#ringSub').textContent=L.sub;li=0;tick();
+ $('#era2023').setAttribute('aria-pressed',era==='2023');$('#era2026').setAttribute('aria-pressed',era==='2026')}
+function tick(){const items=[...document.querySelectorAll('#loopSteps li')];items.forEach((x,i)=>x.classList.toggle('on',i===li));const frac=(li+1)/items.length;$('#ringArc').setAttribute('stroke-dasharray',`${553*frac} 553`)}
+$('#era2023').onclick=()=>{era='2023';renderLoop()};$('#era2026').onclick=()=>{era='2026';renderLoop()};
+const lp=$('#loopPause');
+function setLoop(on){clearInterval(loopTimer);loopTimer=null;if(on)loopTimer=setInterval(()=>{li=(li+1)%LOOPS[era].steps.length;tick()},1700);lp.textContent=on?'Pause steps':'Play steps'}
+lp.onclick=()=>setLoop(!loopTimer);
+renderLoop();setLoop(!reduce);
+
+/* splat video */
+(function(){const v=$('#splatVid'),b=$('#splatBtn');const sync=()=>{b.textContent=v.paused?'Play video':'Pause video'};
+ v.addEventListener('play',sync);v.addEventListener('pause',sync);b.onclick=()=>{if(v.paused)v.play().catch(()=>{});else v.pause()};
+ if(!reduce)v.play().catch(()=>{});sync()})();
+
+/* gallery */
+const GAL=[['utah-wildfire-starts-by-cause','Wildfire starts by cause'],['great-salt-lake-at-4198-feet','Great Salt Lake at 4,198 ft'],['holmes-zion-then-and-now','Zion, after an 1882 panorama'],['zion-narrows-lidar','The Narrows from lidar'],['salt-lake-county-traffic-flow','Salt Lake County traffic'],['san-rafael-swell-eduard','San Rafael Swell relief']];
+const gal=$('#gallery');GAL.forEach(([f,c])=>gal.append(el('figure',{},el('img',{src:`media/${f}.webp`,alt:c}),el('figcaption',{text:c}))));
+
+/* harness parts */
+(function(){const HN=[
+ ['Context','Reads AGENTS.md: the parks layer is in EPSG:3857, measure in EPSG:26912, report acres.','Guesses the units and the coordinate system. In Web Mercator, distances at Millcreek’s latitude come out about a third too long.'],
+ ['Memory','Two hours in, a summary keeps the plan and the fixes it already made.','Once the window fills, it loses the plan and tries a fix it already ruled out.'],
+ ['Tools','Runs the buffer itself with arcpy or GeoPandas, and reads the output.','Writes a script and asks you to run it and paste back the error.'],
+ ['Verification','Recomputes one park with a geodesic tool and compares; the tests have to pass.','Says the acreage “looks right.” Nothing computed it a second way.'],
+ ['Permissions and sandbox','Works on a scrubbed copy, and asks before anything touches the hosted layer.','Could overwrite the live parks layer without asking, and a bad delete hits real data.']];
+ const on=HN.map(()=>true);const box=$('#hnParts');
+ const btns=HN.map((h,i)=>{const b=el('button',{class:'chip',type:'button','aria-pressed':'true',text:h[0]});b.onclick=()=>{on[i]=!on[i];render()};box.append(b);return b});
+ function render(){btns.forEach((b,i)=>b.setAttribute('aria-pressed',on[i]));const out=$('#hnOut');out.innerHTML='';
+  HN.forEach((h,i)=>out.append(el('div',{class:'hn-row'+(on[i]?'':' off')},el('b',{text:h[0]}),el('p',{},el('span',{class:'tag '+(on[i]?'good':'bad'),text:on[i]?'On':'Off'}),document.createTextNode(' '+(on[i]?h[1]:h[2]))))));
+  const n=on.filter(Boolean).length;
+  out.append(el('p',{class:'hn-sum',text:n===HN.length?'All five on: this is the agent in the earthquake demo. You still review the result.':!on[2]?'Without tools it’s a chat window again, and you’re the loop.':'Each part you switched off is now a habit you have to cover yourself.'}))}
+ render()})();
+
+/* harnesses */
+const HZ=[
+ ['Easiest start','Claude Desktop','Chat, plus a Code tab with Claude Code built in.',['Good for a first project','Nothing to install beyond the app','The same agent as the terminal, with a friendlier window']],
+ ['Most control','The terminal','Claude Code or Codex CLI.',['Scriptable, and works over SSH','Runs headless for repeatable jobs','Where I spend most of my time']],
+ ['Stay in your editor','VS Code, JetBrains','The same agents inside the editor.',['Changes show as inline diffs','Good if you already live in an IDE']],
+ ['Work from issues','GitHub, GitLab','Mention the agent on an issue or merge request.',['It proposes a change for review','Your normal review process stays in charge']],
+ ['Run several at once','Herdr, Orca','Tools for many agents in parallel.',['Herdr keeps agent terminals alive and shows which one is waiting on you','Orca runs one prompt across several agents in separate copies of the repo']],
+ ['Stay inside ArcGIS','Esri AI assistants','Assistants built into ArcGIS Pro and ArcGIS Online.',['No separate tool to learn','Connecting outside agents to ArcGIS is a talk of its own']]];
+const hzList=$('#hzList');HZ.forEach(h=>hzList.append(el('div',{class:'card'},el('span',{class:'tag',text:h[0]}),el('h4',{text:h[1]}),el('p',{class:'small',style:'color:var(--ink)',text:h[2]}),el('ul',{},...h[3].map(x=>el('li',{text:x}))))));
+
+/* files */
+const FILES={
+ 'CLAUDE.md':{about:'Project instructions. Read at the start of every session.',lines:[
+  ['# Parcel QA','A title so people know what project this is.'],
+  ['',null],
+  ['## Data','Where the data lives, and what the agent may touch.'],
+  ['- Read the exports in data/raw/. Never the live service.','Work on copies: the agent never writes to production.'],
+  ['- CRS: EPSG:26912, meters; report acres','Small facts the agent can’t see, written down once.'],
+  ['',null],
+  ['## Never','A never-list. Hooks and settings back it up, but write it down too.'],
+  ['- No credentials or tokens in code, prompts or commits.',null],
+  ['- No resident names, addresses or phone numbers.',null],
+  ['',null],
+  ['## Workflow','How work moves: plan, branch, test.'],
+  ['- Plan first. Wait for approval on big changes.',null],
+  ['- Work on a branch. Never push or publish.','A person stays at the gate.'],
+  ['',null],
+  ['## Done means','A written finish line tells the agent when to stop.'],
+  ['- Tests pass, QA table reviewed, counts match source.',null]]},
+ 'SKILL.md':{about:'A repeatable procedure. Loaded only when its description matches the task. Excerpt from my arcgis-verify skill.',lines:[
+  ['---',null],
+  ['name: arcgis-verify','The skill’s name; also its folder name.'],
+  ['description: Choose and run the right verification','The description is the trigger. The agent reads it to decide whether to load the skill.'],
+  ['  target for a change in an ArcGIS Maps SDK for','It names the domain, so it stays quiet in unrelated projects.'],
+  ['  JavaScript + Calcite app … Not for verification','It says when not to use it.'],
+  ['  in projects of any other kind.',null],
+  ['---',null],
+  ['# Verify',null],
+  ['Trigger: you are about to say a change is finished.','A short trigger line, in plain words.'],
+  ['## What these suites cannot prove','Hard-won limits save the next session from false confidence.'],
+  ['- The ArcGIS canvas renders blank in headless','A real lesson: a screenshot from a headless browser is not proof a map drew.'],
+  ['  Chromium. A screenshot is not evidence a map drew.',null],
+  ['## Done means','Defines the finish line.'],
+  ['The chosen target exits zero, and you named it.',null]]},
+ 'agent.md':{about:'A helper agent with its own context, its own model, and only the tools listed.',lines:[
+  ['---',null],
+  ['name: map-reviewer','A named helper the main agent can call.'],
+  ['description: Read-only review of a map export.','When to call it.'],
+  ['tools: Read, Grep','Only reading tools: it cannot change anything.'],
+  ['model: sonnet','A smaller, cheaper model is fine for a focused review.'],
+  ['---',null],
+  ['Review the exported map against the saved data.','The helper’s instructions.'],
+  ['Report label collisions, legend mismatches and any','A checklist of what to look for.'],
+  ['count that doesn’t match. Never edit files.','Read-only, said twice: in the tools and in the words.']]}};
+let fileSel='SKILL.md',lineSel=2;const tabs=$('#fileTabs');const tabBtns=Object.keys(FILES).map(k=>{const b=el('button',{class:'chip',type:'button','aria-pressed':'false',text:k});b.onclick=()=>{fileSel=k;lineSel=FILES[k].lines.findIndex(l=>l[1]);renderFile()};tabs.append(b);return b});
+function renderFile(focusIdx){tabBtns.forEach(b=>b.setAttribute('aria-pressed',b.textContent===fileSel));const F=FILES[fileSel];const code=$('#fileCode');code.innerHTML='';
+ F.lines.forEach((l,i)=>{const has=!!l[1];const b=el(has?'button':'div',{class:'ln'+(has?' has':'')+(i===lineSel?' sel':'')});if(has){b.type='button';b.setAttribute('aria-pressed',String(i===lineSel))}else b.style.cursor='default';b.append(el('span',{class:'no',text:String(i+1)}));const txt=el('span',{text:l[0]||' '});txt.className=(/^(#|---)/.test(l[0])?'k':'')+(has?' t':'');b.append(txt);if(has)b.onclick=()=>{lineSel=i;renderFile(i)};code.append(b);if(focusIdx===i)b.focus()});
+ const n=$('#fileNote');n.innerHTML='';n.append(el('span',{class:'tag cool',text:fileSel}),el('p',{class:'small',text:F.about}));const L=F.lines[lineSel];if(L&&L[1])n.append(el('h4',{text:'Line '+(lineSel+1)}),el('p',{text:L[1]}))}
+renderFile();
+
+/* trigger tester */
+const SKN=['arcgis-dashboard-ui','arcgis-verify','url-view-state','arcgis-aoi-emphasis'];
+const TT=[
+ ['Add a basemap toggle to the water dashboard','arcgis-dashboard-ui','A toggle is a control, and this skill’s description covers “layout, controls, layers” and “any reader-visible frontend work” in an ArcGIS Maps SDK + Calcite app.'],
+ ['Is this change done? Which tests do I run?','arcgis-verify','Its description names these questions almost word for word: “is this done” and “what do I need to run.”'],
+ ['Make the share link remember the selected reservoir','url-view-state','Its description covers “what the link carries” and “what is remembered between visits.”'],
+ ['Darken everything outside Millcreek on the map','arcgis-aoi-emphasis','Its description lists “darkened, lightened, blurred or grayscale surroundings” around an area of interest.'],
+ ['Summarize this council agenda PDF','','No description mentions PDFs, agendas or summaries, and the task never touches the ArcGIS or Calcite app, so all four stay quiet and the agent just does the work.']];
+let ttSel=0;const exBox=$('#ttEx');const ttBtns=TT.map((t,i)=>{const b=el('button',{class:'chip',type:'button','aria-pressed':'false',text:t[0]});b.onclick=()=>{ttSel=i;runTT()};exBox.append(b);return b});
+function runTT(){ttBtns.forEach((b,i)=>b.setAttribute('aria-pressed',i===ttSel));const t=TT[ttSel];const res=$('#ttRes');res.innerHTML='';
+ res.append(el('div',{class:'card'},el('span',{class:'tag '+(t[1]?'good':''),text:t[1]?'Loads: '+t[1]:'No skill loads'}),el('p',{text:t[2]})));
+ res.append(el('div',{class:'tt-skills'},...SKN.map(n=>el('div',{class:'tt-skill'+(n===t[1]?' load':'')},el('span',{text:n}),el('span',{class:'tag '+(n===t[1]?'good':''),text:n===t[1]?'Loads':'Stays quiet'})))))}
+runTT();
+
+/* skill steps */
+const SS=[['Notice a repeat','A mistake or a procedure that keeps coming back.'],['Draft with Claude','Anthropic’s skill-creator, plus a writing guide for agents.'],['Test the trigger','Loads when it should, stays quiet when it shouldn’t.'],['Review and scan','A second model reads it; a scanner checks it.'],['Prune','An audit flags stale or overlapping skills.']];
+const ssBox=$('#skillSteps');SS.forEach((s,i)=>ssBox.append(el('div',{class:'card'},el('span',{class:'tag',text:'Step '+(i+1)}),el('h4',{text:s[0]}),el('p',{class:'small',text:s[1]}))));
+if(innerWidth<820)ssBox.style.gridTemplateColumns='minmax(0,1fr)';
+
+/* brief */
+const BR=[['Create a finished, professional cartographic poster for Day 10.','g'],['This is a one-shot assignment, without clarification questions or human feedback.','r'],['You have a maximum of 30 minutes of total elapsed time.','r'],['Keep the model selected for this session; do not switch to or consult another model.','r'],['Where did earthquakes occur around Japan in 2025, and what does their depth reveal?','g'],['Audience: an interested general reader without specialist geological knowledge.','g'],['Use the USGS earthquake catalog … minmagnitude: 4.5','d'],['Use unique event IDs and verify that the response is complete.','d'],['Use real geographic data for coastlines. Natural Earth is a suitable starting point.','d'],['Geographic positions, data values, and scientific claims must be traceable to sources.','d'],['Show the observed points; do not invent a continuous slab surface.','r'],['Distinguish observations from geological interpretation.','r'],['Use sans-serif typography only.','g'],['Inspect the actual exported image at full resolution and at 540 pixels wide.','c'],['Verify that counts, extrema, annotations, and the supporting graphic agree with the saved data.','c'],['State any unresolved limitations honestly.','c']];
+const CAT={all:'Everything',g:'Guidelines',d:'Data sources',r:'Guardrails',c:'Checks'};let brSel='all';
+const brChips=$('#briefChips');const brBtns=Object.entries(CAT).map(([k,v])=>{const b=el('button',{class:'chip',type:'button','aria-pressed':'false',text:v});b.onclick=()=>{brSel=k;renderBrief()};brChips.append(b);return[k,b]});
+function renderBrief(){brBtns.forEach(([k,b])=>b.setAttribute('aria-pressed',k===brSel));const c=$('#briefCode');c.innerHTML='';BR.forEach((l,i)=>{const on=brSel==='all'||l[1]===brSel;const d=el('div',{class:'ln'+(on&&brSel!=='all'?' mark':'')+(on?'':' dim')});d.style.cursor='default';d.append(el('span',{class:'no',text:CAT[l[1]].slice(0,1)}),el('span',{text:l[0]}));c.append(d)})}
+renderBrief();
+
+/* eight maps */
+let mSel=6;const th=$('#thumbs');const thBtns=MODELS.map((m,i)=>{const b=el('button',{class:'thumb',type:'button','aria-pressed':'false'},el('img',{src:`media/day10-${m.id}.webp`,alt:''}),el('span',{text:m.n}));b.onclick=()=>{mSel=i;renderMap()};th.append(b);return b});
+function renderMap(){thBtns.forEach((b,i)=>b.setAttribute('aria-pressed',i===mSel));const m=MODELS[mSel];const v=$('#mapView');v.innerHTML='';
+ v.append(el('img',{src:`media/day10-${m.id}.webp`,alt:`Beneath Japan poster by ${m.n}`}),el('div',{class:'rw'},el('h4',{style:'margin:0;font-size:22px',text:m.n}),m.r?el('p',{},el('span',{class:'tag good',text:'Right'}),el('span',{text:m.r})):null,el('p',{},el('span',{class:m.weak?'tag':'tag bad',text:m.weak?'Weak':'Wrong'}),el('span',{text:m.w})),el('p',{class:'small',style:'display:block',text:m.weak?'A design opinion, not a checkable error.':'A checkable error, caught by comparing the poster with the saved data and the sources.'})))}
+renderMap();
+
+/* svg helpers */
+const NS='http://www.w3.org/2000/svg';const sv=(t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);if(txt!=null)e.textContent=txt;return e};
+function arrowDefs(svg,id){const d=sv('defs');const m=sv('marker',{id,viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'});m.append(sv('path',{d:'M0,0 L10,5 L0,10 z',fill:'currentColor','fill-opacity':'.6'}));d.append(m);svg.append(d)}
+function flow(svgSel,listSel,nodes,edges,opts){const svg=$(svgSel);arrowDefs(svg,svgSel.slice(1)+'Arr');const W=128,H=opts.h||70,Y=opts.y||40,gap=(1000-40-nodes.length*W)/(nodes.length-1);const pos=nodes.map((n,i)=>20+i*(W+gap));
+ edges.forEach((lab,i)=>{const x1=pos[i]+W,x2=pos[i+1];svg.append(sv('line',{class:'edge',x1:x1+2,y1:Y+H/2,x2:x2-4,y2:Y+H/2,'marker-end':`url(#${svgSel.slice(1)}Arr)`}));svg.append(sv('text',{class:'lbl',x:(x1+x2)/2,y:Y+H/2-8,'text-anchor':'middle'},lab))});
+ if(opts.gate){const[a,b]=opts.gate;svg.append(sv('path',{class:'gate',d:`M${pos[a]} ${Y+H+18} H${pos[b]+W}`}));svg.append(sv('text',{class:'lbl',x:(pos[a]+pos[b]+W)/2,y:Y+H+36,'text-anchor':'middle'},opts.gateLabel))}
+ nodes.forEach((n,i)=>{const g=sv('g',{class:'node'+(i===opts.start?' gated':'')});g.append(sv('rect',{x:pos[i],y:Y,width:W,height:H,rx:10}),sv('text',{class:'nn',x:pos[i]+14,y:Y+22},String(i+1)),sv('text',{class:'nt',x:pos[i]+14,y:Y+46},n.t));svg.append(g)});
+ const list=$(listSel);nodes.forEach(n=>list.append(el('li',{},el('span',{},el('b',{text:n.t+':'}),document.createTextNode(' '+n.d)))))}
+flow('#pipeSvg','#pipeDetail',[
+ {t:'Harvest',d:'every public agenda and set of minutes since December 2016, pulled from the public meeting record.'},
+ {t:'Parse',d:'tier 1 is deterministic code with no model at all, so it gives the same answer every run.'},
+ {t:'Review',d:'new cases wait in a queue for a person. This became the bottleneck, which is where it belongs.'},
+ {t:'Publish',d:'the public layer only shows cases a person approved. A check in CI fails if a private field ever reaches the public view.'},
+ {t:'Watch',d:'a daily job, with an alert if it ever stops.'}],['records','cases','approved','daily'],{y:40,h:70,start:2,gate:[2,3],gateLabel:'a person decides'});
+flow('#patSvg','#patDetail',[
+ {t:'Source',d:'the hosted layer or Enterprise service, read with a read-only account. The agent never holds credentials that can write.'},
+ {t:'Snapshot',d:'export a local copy with private fields and resident information removed; note its coordinate system and export date.'},
+ {t:'Agent works',d:'in a git repo, on a branch: scripts, tests and a short report of what changed.'},
+ {t:'You review',d:'read the diff, the QA tables, and a sample on the map. Approve, or send it back.'},
+ {t:'Publish',d:'a scripted update to a staging layer. The public sees a filtered view.'}],['read-only','branch','diff + QA','approved'],{y:40,h:70,start:3,gate:[2,4],gateLabel:'checks on every run: schema, counts, geometry, public boundary'});
+
+/* checklist */
+const CK=['Who maintains it: an official org, or someone with a track record?','Is it alive: recent commits, answered issues?','Does it have a clear license?','Have I read every file, or had Claude read them and explain them?','Do I know what tools, permissions and network access it needs?','Is it small enough to read in one sitting?','Have I copied only the parts I need into my own repo?'];
+const ckState=store.get('ckState',[]);const ck=$('#checklist');CK.forEach((c,i)=>{const id='ck'+i;const inp=el('input',{type:'checkbox',id});inp.checked=!!ckState[i];inp.onchange=()=>{ckState[i]=inp.checked;store.set('ckState',ckState);meter()};ck.append(el('label',{for:id},inp,el('span',{text:c})))});
+function meter(){const n=CK.filter((_,i)=>ckState[i]).length;$('#meter').style.width=(n/CK.length*100)+'%';$('#meterText').textContent=n===CK.length?'All seven checked. Still read the diff after you install.':`${n} of ${CK.length} checked. Your checks stay in this browser only.`}
+meter();
+$('#copyReview').onclick=()=>copyText($('#reviewPrompt').value,$('#reviewPrompt'),$('#copyReviewMsg'));
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const src=document.getElementById(b.dataset.copy);copyText(src.textContent,src,b.nextElementSibling)});
+
+
+/* quake map with projections */
+(function(){const Q=[[-110.8218,39.7022,2.54,"2 km NW of Kenilworth, Utah",1735720924180,"mapped","earthquake"],[-109.875,41.5598,3.1,"2 km NW of Little America, Wyoming",1735790753150,"outside","earthquake"],[-111.66,40.8838,2.6,"15 km NNW of Summit Park, Utah",1736161445730,"mapped","earthquake"],[-109.8832,41.5582,3.04,"2 km NW of Little America, Wyoming",1736294784100,"outside","earthquake"],[-109.8672,41.5633,3.01,"2 km NNW of Little America, Wyoming",1737278301930,"outside","earthquake"],[-111.3017,37.6912,3.46,"26 km SSE of Boulder Town, Utah",1737456287050,"mapped","earthquake"],[-109.8665,41.5622,2.98,"2 km NNW of Little America, Wyoming",1737932350050,"outside","earthquake"],[-109.8867,41.56,3.12,"2 km NW of Little America, Wyoming",1738648900230,"outside","earthquake"],[-109.8645,41.564,3,"2 km NNW of Little America, Wyoming",1739111966670,"outside","earthquake"],[-112.891,37.1847,2.5,"9 km E of Springdale, Utah",1739995516510,"mapped","earthquake"],[-109.4101,40.6286,3.3,"21 km NNE of Vernal, Utah",1740002794795,"blast","mining explosion"],[-109.863,41.5627,3.25,"2 km N of Little America, Wyoming",1740062892880,"outside","earthquake"],[-109.496,40.6383,2.8,"19 km NNE of Maeser, Utah",1740606200189,"blast","mining explosion"],[-112.9085,38.5055,2.77,"15 km NE of Milford, Utah",1740998057360,"mapped","earthquake"],[-109.8925,41.5635,3.2,"3 km NW of Little America, Wyoming",1741152563250,"outside","earthquake"],[-109.879,41.5627,3.09,"2 km NW of Little America, Wyoming",1742126506020,"outside","earthquake"],[-110.8358,37.8692,2.54,"47 km NNW of Halls Crossing, Utah",1742472938000,"mapped","earthquake"],[-109.5046,40.6453,3.3,"19 km NNE of Maeser, Utah",1744404922416,"blast","mining explosion"],[-111.4388,39.0048,2.63,"18 km WNW of Emery, Utah",1744508160400,"mapped","earthquake"],[-109.8655,41.5615,3.46,"2 km NNW of Little America, Wyoming",1745431113560,"outside","earthquake"],[-109.4859,40.6375,3.1,"19 km NNE of Maeser, Utah",1745441434303,"blast","mining explosion"],[-111.3042,40.3173,3.94,"4 km WNW of Independence, Utah",1746079878930,"mapped","earthquake"],[-109.4493,40.622,3.3,"19 km NNE of Vernal, Utah",1747160412346,"blast","mining explosion"],[-109.8436,41.6726,3,"13 km NE of Granger, Wyoming",1747408377629,"blast","mining explosion"],[-109.697,41.7089,3.2,"22 km NW of James Town, Wyoming",1747408757987,"blast","mining explosion"],[-112.4835,41.8848,2.76,"10 km NNW of Howell, Utah",1747420383780,"mapped","earthquake"],[-112.0665,39.3208,3.05,"9 km NNE of Scipio, Utah",1748090109580,"mapped","earthquake"],[-112.6387,38.2548,2.92,"2 km S of Beaver, Utah",1748488619080,"mapped","earthquake"],[-109.4617,40.6385,3.3,"20 km NNE of Maeser, Utah",1749762872350,"blast","mining explosion"],[-111.7795,36.94,3.09,"18 km SSW of Big Water, Utah",1749988898020,"outside","earthquake"],[-109.672,41.4755,2.92,"15 km SW of James Town, Wyoming",1751535577890,"outside","earthquake"],[-111.1505,38.054,2.64,"28 km NE of Boulder Town, Utah",1752107429770,"mapped","earthquake"],[-113.364,37.5793,2.55,"12 km NNW of New Harmony, Utah",1752275835040,"mapped","earthquake"],[-109.8768,41.5697,3.45,"3 km NNW of Little America, Wyoming",1754820284700,"outside","earthquake"],[-109.5066,40.6536,3.2,"20 km NNE of Maeser, Utah",1755724196093,"blast","mining explosion"],[-113.5828,37.4788,2.57,"7 km NNE of Central, Utah",1755728006260,"mapped","earthquake"],[-114.0848,38.1917,2.65,"25 km NNE of Ursine, Nevada",1756032980190,"outside","earthquake"],[-109.7048,40.4802,4.13,"10 km W of Maeser, Utah",1757548667450,"mapped","earthquake"],[-109.4553,40.6092,3.4,"18 km NNE of Vernal, Utah",1758229671848,"blast","mining explosion"],[-109.5071,40.6284,3.1,"18 km NNE of Maeser, Utah",1759447956837,"blast","mining explosion"],[-111.319,40.3288,2.75,"6 km WNW of Independence, Utah",1759909715000,"mapped","earthquake"],[-113.0915,37.7122,2.52,"4 km NW of Cedar City, Utah",1760475506300,"mapped","earthquake"],[-112.401,41.8582,2.67,"7 km NNE of Howell, Utah",1762828207810,"mapped","earthquake"],[-109.8952,41.5773,3.67,"4 km NW of Little America, Wyoming",1763422779590,"outside","earthquake"],[-109.4725,40.6117,3.3,"17 km NNE of Maeser, Utah",1764714036916,"blast","mining explosion"],[-109.8858,41.5758,3.04,"4 km NNW of Little America, Wyoming",1765256453230,"outside","earthquake"],[-112.9133,38.5077,2.65,"14 km NE of Milford, Utah",1765309637910,"mapped","earthquake"],[-112.53,37.9718,2.56,"18 km NNW of Panguitch, Utah",1765403707740,"mapped","earthquake"],[-109.4887,40.5955,3.2,"15 km NNE of Maeser, Utah",1765404537862,"blast","mining explosion"],[-109.5293,40.6065,3.1,"15 km NNE of Maeser, Utah",1766526579295,"blast","mining explosion"]];const svg=$('#qkSvg');
+const U=[[-114.05,42],[-111.05,42],[-111.05,41],[-109.05,41],[-109.05,37],[-114.05,37]];
+const D2R=Math.PI/180,a=6378137,f=1/298.257222101,e2=f*(2-f),e=Math.sqrt(e2),ep2=e2/(1-e2);
+const qf=p=>{const s=Math.sin(p);return (1-e2)*(s/(1-e2*s*s)-(1/(2*e))*Math.log((1-e*s)/(1+e*s)))};
+const mf=p=>Math.cos(p)/Math.sqrt(1-e2*Math.sin(p)**2);
+const Mf=p=>a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*p-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+function utm(lo,la){const p=la*D2R,l0=-111*D2R,k0=.9996,N=a/Math.sqrt(1-e2*Math.sin(p)**2),T=Math.tan(p)**2,C=ep2*Math.cos(p)**2,A=(lo*D2R-l0)*Math.cos(p);
+ const x=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120)+500000;
+ const y=k0*(Mf(p)+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));return[x,y]}
+const AL=(()=>{const p1=29.5*D2R,p2=45.5*D2R,p0=23*D2R,m1=mf(p1),m2=mf(p2),q1=qf(p1),q2=qf(p2),n=(m1*m1-m2*m2)/(q2-q1),Cc=m1*m1+n*q1,r0=a*Math.sqrt(Cc-n*qf(p0))/n;
+ return(lo,la)=>{const r=a*Math.sqrt(Cc-n*qf(la*D2R))/n,t=n*(lo+96)*D2R;return[r*Math.sin(t),r0-r*Math.cos(t)]}})();
+const PROJ={
+ deg:{n:'Raw degrees',code:'EPSG:4326, read as if 1° were 111 km both ways',fn:(lo,la)=>[lo*111320,la*110574],note:'What an agent often does when nobody names a coordinate system: treat longitude and latitude as x and y. East–west distances come out too long, because a degree of longitude is only about 86 km here.'},
+ demo:{n:'Degrees with a one-line stretch',code:'degrees, stretched once for 39.5°N',fn:(lo,la)=>[lo*111320*Math.cos(39.5*Math.PI/180),la*110574],note:'The demo’s one-line fix: squeeze longitude by the cosine of the middle latitude. Close enough for a picture here, but the error grows toward the north and south edges, and it isn’t a coordinate system you can hand to anyone else.'},
+ merc:{n:'Web Mercator',code:'EPSG:3857, the web map default',fn:(lo,la)=>[a*lo*D2R,a*Math.log(Math.tan(Math.PI/4+la*D2R/2))],note:'Great for web tiles and directions, wrong for measuring. At Utah’s latitude, lengths come out 25 to 35% too long and areas close to 70% too big.'},
+ utm:{n:'UTM zone 12N',code:'EPSG:26912, NAD83',fn:utm,note:'A good choice for Utah. Distances and areas are within a few hundredths of a percent here. Notice grid north is slightly rotated from true north away from 111°W.'},
+ alb:{n:'Albers equal-area',code:'EPSG:5070, NAD83 Conus Albers',fn:AL,note:'Preserves area exactly, so it’s right for areas and densities. Equal-area fixes area, not length: the southern border still comes out about 1% short.'}};
+// true references on the GRS80 ellipsoid
+const qa=(lo1,lo2,la1,la2)=>Math.abs((lo2-lo1)*D2R)*a*a/2*Math.abs(qf(la2*D2R)-qf(la1*D2R));
+const TRUE_AREA=qa(-114.05,-109.05,37,41)+qa(-114.05,-111.05,41,42);
+const TRUE_SOUTH=a/Math.sqrt(1-e2*Math.sin(37*D2R)**2)*Math.cos(37*D2R)*5*D2R;
+function densify(ring){const out=[];for(let i=0;i<ring.length;i++){const[a1,b1]=ring[i],[a2,b2]=ring[(i+1)%ring.length];for(let k=0;k<40;k++){const t=k/40;out.push([a1+(a2-a1)*t,b1+(b2-b1)*t])}}return out}
+const ringD=densify(U);
+let proj='utm';const W=520,pad=24;let X,Y,H;
+const EXT=ringD.concat(Q.map(q=>[q[0],q[1]]),[[-114.9,36.5],[-108.3,42.6]]);
+function centre(P){const r=ringD.map(([lo,la])=>P(lo,la)),xs=r.map(p=>p[0]),ys=r.map(p=>p[1]);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]}
+const FRAME=(()=>{let hw=0,hh=0;for(const k in PROJ){const P=PROJ[k].fn,[cx,cy]=centre(P);for(const[lo,la]of EXT){const[x,y]=P(lo,la);hw=Math.max(hw,Math.abs(x-cx));hh=Math.max(hh,Math.abs(y-cy))}}const sc=(W/2-pad)/hw;return{sc,H:2*(hh*sc+pad)}})();
+function mapper(P){const[cx,cy]=centre(P),sc=FRAME.sc;return[(lo,la)=>W/2+(P(lo,la)[0]-cx)*sc,(lo,la)=>H/2-(P(lo,la)[1]-cy)*sc]}
+function fit(){H=FRAME.H;[X,Y]=mapper(PROJ[proj].fn);svg.setAttribute('viewBox',`0 0 ${W} ${Math.round(H)}`)}
+let outline,fillP,corners=[],dots=[],len=2000;
+function pathOf(coords,close){return 'M'+coords.map(([lo,la])=>X(lo,la).toFixed(1)+' '+Y(lo,la).toFixed(1)).join(' L')+(close?' Z':'')}
+function build(){svg.innerHTML='';fit();const k=W/(svg.getBoundingClientRect().width||W),fs=13.5*k;
+ const lab=(x,y,t,anchor)=>svg.append(sv('text',{x,y,'text-anchor':anchor,'font-size':fs.toFixed(1),fill:'var(--muted)',style:'font-family:var(--mono)'},t));
+ const lonGap=(X(-110,36.5)-X(-111,36.5))/k,lonStep=lonGap<52?2:1,latGap=(Y(-114.9,40)-Y(-114.9,41))/k,latStep=latGap<22?2:1;
+ for(let lo=-114;lo<=-109;lo++){const c=[];for(let la=36.5;la<=42.6;la+=.1)c.push([lo,la]);svg.append(sv('path',{d:pathOf(c),fill:'none',stroke:'currentColor','stroke-opacity':'.12'}));if((lo+114)%lonStep===0)lab(X(lo,36.5),Math.min(H-4,Y(lo,36.5)+fs+2),Math.abs(lo)+'°W','middle')}
+ for(let la=37;la<=42;la++){const c=[];for(let lo=-114.9;lo<=-108.3;lo+=.1)c.push([lo,la]);svg.append(sv('path',{d:pathOf(c),fill:'none',stroke:'currentColor','stroke-opacity':'.12'}));if((la-37)%latStep===0)lab(X(-114.9,la)+2,Y(-114.9,la)-4,la+'°N','start')}
+ const[GX,GY]=mapper(PROJ.utm.fn);svg.append(sv('path',{d:'M'+ringD.map(([lo,la])=>GX(lo,la).toFixed(1)+' '+GY(lo,la).toFixed(1)).join(' L')+' Z',fill:'none',stroke:'var(--cool)','stroke-width':'2','stroke-dasharray':'6 4','stroke-opacity':'.8'}));
+ const d=pathOf(ringD,true);fillP=sv('path',{d,fill:'var(--accent-soft)',stroke:'none'});svg.append(fillP);outline=sv('path',{d,fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linejoin':'round'});svg.append(outline);
+ corners=U.map(([lo,la])=>{const c=sv('circle',{cx:X(lo,la),cy:Y(lo,la),r:3.5,fill:'var(--cool)'});svg.append(c);return c});len=outline.getTotalLength?outline.getTotalLength():2000;
+ dots=Q.map(q=>{const[lo,la,m,place,time,cat]=q;const r=2+(m-2.5)*3.2;const cx=X(lo,la),cy=Y(lo,la);let g;
+  if(cat==='blast')g=sv('rect',{x:cx-r,y:cy-r,width:2*r,height:2*r,fill:'var(--muted)','fill-opacity':'.55',stroke:'var(--muted)'});
+  else if(cat==='outside')g=sv('circle',{cx,cy,r,fill:'none',stroke:'var(--cool)','stroke-width':'1.6'});
+  else g=sv('circle',{cx,cy,r,fill:'var(--accent)','fill-opacity':'.85',stroke:'var(--bg)','stroke-width':'1'});
+  g.setAttribute('class','qk-dot');g.setAttribute('tabindex','0');const dt=new Date(time).toISOString().slice(0,10);const label=cat==='blast'?'Mining blast (removed)':cat==='outside'?'Outside the outline (removed)':'Mapped';
+  g.setAttribute('aria-label',`M${m.toFixed(1)}, ${place}, ${dt}. ${label}`);
+  const show=()=>{const tip=$('#qkTip');const box=svg.getBoundingClientRect(),pb=svg.parentElement.getBoundingClientRect();const s=box.width/W;tip.style.left=(box.left-pb.left+cx*s)+'px';tip.style.top=(box.top-pb.top+cy*s)+'px';tip.innerHTML='';tip.append(el('b',{text:'M'+m.toFixed(1)+' · '+dt}),el('br'),document.createTextNode(place),el('br'),document.createTextNode(label));tip.hidden=false};
+  const hide=()=>{$('#qkTip').hidden=true};g.addEventListener('mouseenter',show);g.addEventListener('focus',show);g.addEventListener('mouseleave',hide);g.addEventListener('blur',hide);svg.append(g);return g});
+ apply();readout()}
+function readout(){const P=PROJ[proj];const pts=ringD.map(([lo,la])=>P.fn(lo,la));let s=0;for(let i=0;i<pts.length;i++){const[x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length];s+=x1*y2-x2*y1}const area=Math.abs(s)/2;
+ const sp=[];for(let k=0;k<=200;k++)sp.push(P.fn(-114.05+5*k/200,37));let L=0;for(let k=1;k<sp.length;k++)L+=Math.hypot(sp[k][0]-sp[k-1][0],sp[k][1]-sp[k-1][1]);
+ const pct=v=>{const d=(v-1)*100;if(Math.abs(d)<.005)return '0.00%';return (d>=0?'+':'−')+Math.abs(d).toFixed(Math.abs(d)<1?2:0)+'%'};const fmt=n=>Math.round(n).toLocaleString('en-US');
+ $('#qkProjName').textContent=P.n+' · '+P.code;$('#qkProjNote').textContent=P.note;
+ $('#qkArea').textContent=fmt(area/1e6)+' km²';$('#qkAreaErr').textContent=pct(area/TRUE_AREA)+' vs. true';$('#qkLen').textContent=fmt(L/1000)+' km';$('#qkLenErr').textContent=pct(L/TRUE_SOUTH)+' vs. true';
+ $('#qkTrue').textContent=`True for this outline, on the GRS80 ellipsoid: area ${fmt(TRUE_AREA/1e6)} km², southern border ${fmt(TRUE_SOUTH/1000)} km.`;
+ [['qkAreaErr',area/TRUE_AREA],['qkLenErr',L/TRUE_SOUTH]].forEach(([id,v])=>{$('#'+id).className='tag '+(Math.abs(v-1)<.01?'good':'bad')})}
+function visible(i){const q=Q[i];if(q[2]<+$('#qkMag').value-1e-9)return false;if(q[5]==='blast')return $('#qkShowBlast').checked;if(q[5]==='outside')return $('#qkShowOut').checked;return true}
+function apply(){let n=0;dots.forEach((g,i)=>{const v=visible(i);g.style.display=v?'':'none';if(v)n++});$('#qkCount').textContent=n;$('#qkMagVal').textContent=(+$('#qkMag').value).toFixed(1)}
+['qkShowBlast','qkShowOut','qkMag'].forEach(id=>$('#'+id).addEventListener('input',apply));
+const pc=$('#qkProj');const pBtns=Object.entries(PROJ).map(([k,v])=>{const b=el('button',{class:'chip',type:'button','aria-pressed':'false',text:v.n});b.onclick=()=>{proj=k;pBtns.forEach(([kk,bb])=>bb.setAttribute('aria-pressed',kk===k));build()};pc.append(b);return[k,b]});
+pBtns.forEach(([k,b])=>b.setAttribute('aria-pressed',k===proj));
+build();
+let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(!running)build()},200)});
+let running=false;const sorted=Q.map((q,i)=>({q,i})).sort((a,b)=>a.q[4]-b.q[4]);
+async function draw(){if(running)return;running=true;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ dots.forEach(g=>g.style.opacity='0');fillP.style.opacity='0';corners.forEach(c=>c.style.opacity='0');
+ outline.style.strokeDasharray=len;outline.style.strokeDashoffset=len;outline.getBoundingClientRect();
+ for(const c of corners){c.style.transition='opacity .25s';c.style.opacity='1';$('#qkDate').textContent='Corner '+(corners.indexOf(c)+1)+' of 6';await wait(220)}
+ outline.style.transition='stroke-dashoffset 1.8s ease-in-out';outline.style.strokeDashoffset='0';await wait(1900);
+ fillP.style.transition='opacity .6s';fillP.style.opacity='1';
+ for(const {q,i} of sorted){dots[i].style.opacity='1';$('#qkDate').textContent=new Date(q[4]).toISOString().slice(0,10);await wait(70)}
+ $('#qkDate').textContent='Jan 1 – Dec 31, 2025 (UTC)';outline.style.transition='';outline.style.strokeDasharray='';outline.style.strokeDashoffset='';running=false}
+$('#qkDraw').onclick=()=>{if(reduce){build();return}draw()};
+$('#qkDate').textContent='Jan 1 – Dec 31, 2025 (UTC)';
+const qio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){qio.disconnect();if(!reduce)draw()}},{threshold:.5});qio.observe(svg);
+})();
+
+/* dhh */
+const DHH=[
+ ['~0:03','A year earlier','He thought of AI as autocomplete, or a chatbot for looking things up.',''],
+ ['~0:08','Opus 4.5','Late November 2025 was his turning point: the model plus an agent harness could finish real work.',''],
+ ['~0:11','Sub-agents','Helper agents sped up long tasks in the spring, but needed close steering.',''],
+ ['~0:16','A caution','Changes vibe-coded by non-engineers damaged the architecture and needed manual cleanup.','warn'],
+ ['~0:16','How he works now','Agents write the code. He reviews its shape, and reads the critical model code line by line.',''],
+ ['~0:20','The bottleneck','Taste, vision and clear ideas. Without architecture, the output turns into a “ball of mud.”',''],
+ ['~0:49','Two different jobs','He separates vibe coding, never reading the code, from agentic engineering.','']];
+const dSteps=$('#dhhSteps');DHH.forEach(d=>dSteps.append(el('li',{class:d[3]?'warn':''},el('span',{text:'About '+d[0].slice(1)+' in'}),el('b',{text:d[1]}),el('p',{text:d[2]}))));
+
+/* beyond */
+const BZ=[
+ ['anthropic','Legal','Prototyped a phone tree that routes a question to the right lawyer.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
+ ['anthropic','Marketing','Finds underperforming ads in exported spreadsheets and drafts replacements.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
+ ['anthropic','Data science','Built interactive dashboards in a language the team didn’t know.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
+ ['anthropic','Security','Traces incidents through code, and turns documentation into runbooks.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
+ ['anthropic','Design','Goes from a design mock-up to a working feature in a loop.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
+ ['science','National lab','Lawrence Livermore expanded Claude for Enterprise to its scientists, per Anthropic.','https://www.anthropic.com/news/lawrence-livermore-national-laboratory-expands-claude-for-enterprise-to-empower-scientists-and'],
+ ['science','Research agents','FutureHouse built science agents for literature and lab work, per Anthropic.','https://www.anthropic.com/customers/futurehouse'],
+ ['economy','Half of occupations','In March 2026, about half of occupations show a quarter of their tasks in one vendor’s usage data.','https://www.anthropic.com/research/economic-index-march-2026-report'],
+ ['economy','More delegation','In Claude Code, people delegate more of the same work than in chat (June 2026).','https://www.anthropic.com/research/economic-index-june-2026-report']];
+const BZF={anthropic:'Inside Anthropic',science:'Science',economy:'Across the economy'};
+const bzG=$('#bzGrid');BZ.forEach(z=>bzG.append(el('div',{class:'card'},el('span',{class:'tag'+(z[0]==='economy'?' cool':''),text:BZF[z[0]]}),el('h4',{text:z[1]}),el('p',{class:'small',text:z[2]}),el('a',{href:z[3],class:'small',text:'Source ↗'}))));
+
+/* context window */
+(function(){const TOTAL=200000;const st={turns:12,files:0,helpers:0,summary:0};
+const SEG=[['sys','System and built-in tools','var(--muted)'],['md','CLAUDE.md','var(--cool)'],['sk','Skill descriptions','var(--accent)'],['sum','Summary from /compact','var(--good)'],['conv','Conversation','color-mix(in srgb,var(--ink) 35%,transparent)'],['file','Files read','color-mix(in srgb,var(--ink) 60%,transparent)']];
+const bar=$('#cwBar'),leg=$('#cwLegend');const segEl={},legTxt={};SEG.forEach(([k,n,c])=>{const i=el('i',{style:`background:${c};flex:0 0 0%`});bar.append(i);segEl[k]=i;legTxt[k]=document.createTextNode(n);leg.append(el('span',{},el('b',{style:`background:${c}`}),legTxt[k]))});
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function calc(){const fixed={sys:14000,md:$('#cwLongMd').checked?12000:2000,sk:$('#cwPack').checked?61500:1500};const v={...fixed,sum:st.summary,conv:st.turns*2500,file:st.files*15000+st.helpers*1500};return{v,fixedTotal:fixed.sys+fixed.md+fixed.sk}}
+function render(){const{v,fixedTotal}=calc();const used=Object.values(v).reduce((a,b)=>a+b,0);const over=used>TOTAL;const shown=Math.min(used,TOTAL);
+ SEG.forEach(([k])=>segEl[k].style.flexBasis=(Math.min(v[k],TOTAL)/TOTAL*100)+'%');
+ const pct=used/TOTAL*100;$('#cwUsed').textContent=`${fmt(shown)} of 200,000 tokens`;$('#cwPct').textContent=`${Math.min(100,pct).toFixed(0)}% full`;
+ $('#cwWarn').textContent=over?'Full. Claude Code would have auto-compacted before this point.':pct>85?'Near the limit: Claude Code compacts automatically around here. Better to /compact or /clear yourself.':$('#cwPack').checked?'The skill pack alone takes about 30% of the window before you type.':'';
+ legTxt.sk.textContent=$('#cwPack').checked?'A big skill pack: about 60k tokens of descriptions and tools':'Skill descriptions';
+ $('#cwCache').textContent=`The first ${fmt(fixedTotal)} tokens (system, CLAUDE.md, skills) stay the same every turn, so they are cached. Cached reads are billed at about a tenth of normal input on standard models, less on some newer ones. Caching cuts cost; it does not free window space. Editing CLAUDE.md mid-session breaks the cache.`;
+ $('#cwTurnsVal').textContent=st.turns;$('#cwTurns').value=st.turns}
+$('#cwTurns').addEventListener('input',e=>{st.turns=+e.target.value;render()});
+['cwLongMd','cwPack'].forEach(id=>$('#'+id).addEventListener('change',render));
+$('#cwRead').onclick=()=>{st.files++;render()};$('#cwHelper').onclick=()=>{st.helpers++;render()};
+$('#cwCompact').onclick=()=>{const{v}=calc();st.summary=Math.min(9000,Math.round((v.conv+v.file+v.sum)*0.08)+1000);st.turns=0;st.files=0;st.helpers=0;render()};
+$('#cwClear').onclick=()=>{st.turns=0;st.files=0;st.helpers=0;st.summary=0;render()};
+$('#cwReset').onclick=()=>{st.turns=12;st.files=0;st.helpers=0;st.summary=0;$('#cwLongMd').checked=false;$('#cwPack').checked=false;render()};
+render()})();
+
+/* vendor questions */
+const VQ=[
+ {q:'Will our data train the model?',ask:'Ask whether your prompts, files and code are used for training, and how long they are kept.',a:['Commercial plans (Team, Enterprise, API and cloud platforms): Anthropic says it does not train on your prompts or code unless you opt in.','Standard retention is 30 days. Zero data retention is available to qualified Enterprise accounts.','Consumer plans (Free, Pro, Max): the user’s privacy setting decides whether chats are used for training.'],src:[['Data usage','https://code.claude.com/docs/en/data-usage'],['Consumer terms update','https://www.anthropic.com/news/updates-to-our-consumer-terms']]},
+ {q:'Which uses need a person in the loop?',ask:'Ask which uses the vendor treats as high-risk, and what they require when you use AI there.',a:['High-risk areas (legal, medical, finance, credit, insurance, housing, employment, education, healthcare access, public benefits, legal status): the policy requires “that a qualified person remain accountable” and that people are told AI was involved.','Law enforcement: the policy prohibits using it to “make or suggest decisions in law enforcement or criminal justice processes” and to track people without consent; it explicitly allows legal research and analysis by law enforcement agencies.'],src:[['Usage Policy, effective November 12, 2026','https://www.anthropic.com/legal/aup']]},
+ {q:'How do they decide a model is safe to release?',ask:'Ask for the vendor’s published safety policy and its per-model evaluation reports.',a:['A Responsible Scaling Policy, version 3.4, effective July 8, 2026, ties stronger safeguards to stronger capabilities.','Each model has a published system card covering capabilities, safety testing and risk evaluations.'],src:[['Responsible Scaling Policy','https://www.anthropic.com/responsible-scaling-policy'],['Transparency hub','https://www.anthropic.com/transparency']]},
+ {q:'How is the model meant to behave?',ask:'Ask whether the vendor publishes the principles its model is trained to follow.',a:['A published constitution (January 2026) sets the priorities in order: broadly safe, broadly ethical, compliant with Anthropic’s guidelines, and genuinely helpful.','It’s released under a public-domain dedication, so anyone can read and reuse it.'],src:[['Claude’s constitution','https://www.anthropic.com/constitution']]},
+ {q:'Is there a government offering?',ask:'Ask about authorizations such as FedRAMP, and how agency data is kept separate.',a:['Claude for Government is delivered through a FedRAMP High authorized environment.','Claude Enterprise and the API are not FedRAMP authorized.','FedRAMP is federal; ask what your state or city requires.'],src:[['Claude for Government','https://claude.com/solutions/government'],['Public sector FAQ','https://support.claude.com/en/articles/13756069-public-sector-faqs']]},
+ {q:'How do agents stay supervised on our machines?',ask:'Ask what stops an agent from running something you didn’t approve.',a:['Permission modes range from asking before every edit or command to a reviewed automatic mode.','Commands can run in a sandbox with file and network limits.','For untrusted content, the guidance is to review commands, avoid piping untrusted text in, and use a virtual machine or dev container.'],src:[['Claude Code security','https://code.claude.com/docs/en/security'],['Permissions','https://code.claude.com/docs/en/permissions']]}];
+let vqSel=0;const vqList=$('#vqList');const vqBtns=VQ.map((v,i)=>{const b=el('button',{class:'vq-q',type:'button','aria-pressed':'false',text:v.q});b.onclick=()=>showVQ(i);vqList.append(b);return b});
+function showVQ(i){vqSel=i;vqBtns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));const v=VQ[i];const a=$('#vqAnswer');a.innerHTML='';
+ a.append(el('span',{class:'tag cool',text:'Ask any vendor'}),el('h4',{text:v.q}),el('p',{class:'muted',text:v.ask}),el('p',{style:'margin-top:14px;font-weight:700',text:'One vendor’s published answers (Anthropic), November 2026. Google’s, Microsoft’s and OpenAI’s are linked under Resources. Check your own agreement'}),el('ul',{},...v.a.map(x=>el('li',{text:x}))),el('div',{class:'src'},...v.src.map(s=>el('a',{href:s[1],text:s[0]+' ↗'}))))}
+showVQ(0);
+})();
+</script>
+
+</body></html>
