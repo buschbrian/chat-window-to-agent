@@ -94,7 +94,7 @@ function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
 $('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Pause';timer=setInterval(()=>{if(i>=D.steps.length-1){stop();return}show(i+1)},2600)};
 $('prev').onclick=()=>{stop();show(i-1)};$('next').onclick=()=>{stop();show(i+1)};
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){stop();show(i+1)}if(e.key==='ArrowLeft'){stop();show(i-1)}});
-fetch('data/replay-run2.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('data/replay-dryrun2.json').then(r=>r.json())).then(d=>{D=d;build()}).catch(()=>{$('step').textContent='The session data did not load.'});
+fetch('data/replay-run2.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;build()}).catch(()=>{$('step').textContent='The session data did not load.'});
 }
 </script>
 </body></html>

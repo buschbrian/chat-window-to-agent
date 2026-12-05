@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>From Chat Window to Agent</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -392,7 +392,7 @@ footer .wrap{display:grid;gap:10px}
     <p class="eyebrow">What it makes possible</p>
     <h3>The Subway, rebuilt from 80 seconds of GoPro video</h3>
     <video class="video" id="splatVid" src="media/splat-walk.mp4" poster="media/splat-walk-still.jpg" muted loop playsinline controls aria-label="First-person walk through a Gaussian splat of the Subway in Zion National Park"></video>
-    <div class="vidbar"><button class="btn ghost" type="button" id="splatBtn" aria-controls="splatVid">Play video</button><span class="small">Silent, 80 seconds, loops.</span></div>
+    <div class="vidbar"><button class="btn ghost" type="button" id="splatBtn" aria-controls="splatVid">Play video</button><span class="small">Silent, 28 seconds, loops. The camera follows a shallow stream between sandstone walls toward a narrow bend in Zion’s Subway.</span></div>
     <p class="prose muted">COLMAP finds the camera positions, Brush trains 986,045 Gaussian splats, and a web viewer lets you walk through it. A few more of this year’s maps, all from public data:</p>
     <div class="gallery" id="gallery"></div>
   </div>
@@ -705,7 +705,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
   corners of a buffer with different numbers of segments.</pre></div>
     </div>
     <video class="video" src="media/arcpy-agent-run.mp4" poster="media/arcpy-agent-run-still.jpg" muted playsinline controls preload="none" aria-label="The recorded ArcPy run, sped up: Claude Code writes a five-step plan, probes the parks layer, writes arcpy_agent.py, runs it through propy.cmd and prints OK for all 54 parks"></video>
-    <p class="small">The run above, cut to 57 seconds, silent: the plan, a probe of the layer, the script, the run and the compare. The plan was approved in the prompt, and every command not pre-allowed was refused rather than asked about, so you can see one refused check for whether Pro was open. In its reply the agent says ArcPy keeps true arcs; the corner figure above shows it actually draws 24 segments per quarter circle for polygons. I left that line as the agent wrote it.</p>
+    <p class="small">The run above, cut to 57 seconds, silent: the plan, a probe of the layer, the script, the run and the compare. The plan was approved in the prompt, and every command not pre-allowed was refused rather than asked about, so you can see one refused check for whether Pro was open. In its reply the agent says ArcPy keeps true arcs; the acreage checked out, but that explanation didn’t: the measured corner used 24 segments per quarter circle, and 52 of 54 park buffers came back as straight segments. I left that line as the agent wrote it.</p>
     <p class="small">CLAUDE.md for this folder is one line: <code>@AGENTS.md</code>. I recorded this run on Windows on December 5, 2026; the agent took 1 minute 33 seconds. It wrote its own script and the compare printed OK for all 54 parks, at 2,961.67 acres, the same as the reference script. An earlier take stalled for minutes while the agent tried to run <code>propy.bat -c "import arcpy …"</code> through Windows quoting; the fix was a tiny <code>propy.cmd</code> wrapper with no spaces in its path and one line in AGENTS.md: put Python in a .py file and run the file. If <code>import arcpy</code> says the license has not been initialized, run Claude Code from a regular terminal. On my laptop it failed in the Code tab’s own shell and worked from a terminal.</p>
   </div>
 </div></section>
@@ -769,7 +769,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
 - python3 checks/check_outputs.py passes.</pre></div>
       <div style="display:grid;gap:14px">
         <p>The data is UGRC’s <a href="https://github.com/agrc/open-sgid">Open SGID</a>, a public read-only PostGIS database; UGRC publishes the login. The agent snapshots each layer once and works only from the dated copies.</p>
-        <div class="card"><span class="tag bad">The trap only a local knows</span><p>All 21 school records inside Millcreek have <b>SALT LAKE CITY</b> in the city field, because that’s the mailing city. Filter on that field and you get zero schools. The file says to use the boundary.</p></div>
+        <div class="card"><span class="tag bad">The trap only a local knows</span><p>All 21 school records inside Millcreek have <b>SALT LAKE CITY</b> in the city field, because that’s the mailing city. Filter on that field and you get zero schools. The file says to use the boundary. Two of the 21 are scholarship-program entries, not campuses, which leaves 19 to test.</p></div>
         <p class="small"><b>Watch for:</b> the plan and the approval; the dated snapshots; SQL a person can read; a check that fails, and the fix.</p>
         <blockquote class="small" style="margin:0;padding-left:14px;border-left:3px solid var(--accent)">“A plan can be type-correct and answer the wrong question.” Bill Dollins, <a href="https://blog.geomusings.com/2026/10/19/neuro-symbolic-ai-and-the-geospatial-workload/">geoMusings</a>, October 2026. That’s why a person reads the plan.</blockquote>
       </div>
@@ -781,7 +781,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
     <div class="grid2" style="align-items:start">
       <video class="video" src="media/run2-run.mp4" poster="media/run2-run-still.jpg" muted playsinline controls aria-label="Run 2, recorded December 5 and cut to four minutes: Claude Code reads AGENTS.md, plans, snapshots Open SGID, writes the SQL, fails the README check, fixes it, and lists four schools"></video>
       <div style="display:grid;gap:12px">
-        <p>In the recorded run on December 5, 2026, a hook ran the project’s check after every file the agent wrote, and the agent also put the check at the end of the run script it wrote. That is where it failed: the results were written but the README wasn’t yet, so the check reported that the README didn’t name EPSG:26912, Open SGID, or straight-line distance. Claude Code folds that output to “1 failed”, so the video shows the message in a red box, copied from the session log. The message went straight back to the agent; it finished checking its numbers, wrote the README to cover all three, and the check passed. No one stepped in.</p>
+        <p>In the recorded run on December 5, 2026, the project had a hook set to run its check after the agent edits or writes a file, and the agent also put the check at the end of the run script it wrote. The failure in the log came from that run script: the results were written but the README wasn’t yet, so the check reported that the README didn’t name EPSG:26912, Open SGID, or straight-line distance. Claude Code folds that output to “1 failed”, so the video shows the message in a red box, copied from the session log. The message went straight back to the agent; it finished checking its numbers, wrote the README to cover all three, and the check passed. No one stepped in.</p>
         <div class="stats"><div class="stat"><b>3.6 min</b><span class="small">agent time, plan and build</span></div><div class="stat"><b>4</b><span class="small">schools, matching the answer key</span></div><div class="stat"><b>$1.08</b><span class="small">model cost</span></div></div>
         <figure style="margin:0;display:grid;gap:6px" aria-label="Where the 12 minutes 56 seconds went: 1 minute 43 seconds planning, 9 minutes 18 seconds waiting for my go-ahead, 1 minute 55 seconds building">
           <svg viewBox="0 0 600 76" role="img" style="width:100%;height:auto;font-family:var(--mono, monospace);font-size:12px">
@@ -822,7 +822,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
       <div style="display:grid;gap:10px"><img class="shot" src="media/run5-print.webp" alt="The agent’s 17 by 11 inch print map: 4 of 19 Millcreek schools are more than half a mile from a local park, with legend, scale bars in km and miles, north arrow and credit line"><p class="small"><b>17 × 11 PDF in EPSG:26912.</b> Scale bar, north arrow, legend, the four schools labeled. Check the scale bar against a known width: Millcreek is 12,210 m east to west.</p></div>
       <div style="display:grid;gap:10px"><img class="shot" src="media/run5-web.webp" alt="The agent’s web map on an OpenFreeMap basemap, with the popup for William Penn School: nearest park Millcreek Common, 1,193 m (0.74 mi)"><p class="small"><b>MapLibre web map.</b> GeoJSON in EPSG:4326, drawn in Web Mercator like every web map. A check script fails any coordinate outside Millcreek plus about 10 km, which catches UTM meters left in a GeoJSON file.</p></div>
     </div>
-    <p class="small">Recorded December 5, 2026: same snapshot, same four schools, 7½ minutes and $1.97. Laid across the city on the PDF, the scale bar reads about 12.2 km. Basemap: OpenFreeMap.</p>
+    <p class="small">Recorded December 5, 2026: same snapshot, same four schools, 7½ minutes and $1.97. Laid across the city on the PDF, the scale bar reads about 12.2 km. Upland Terrace is labeled 912 m on the print map and 911 m in the Run 2 table (911.5 m); it clears the cutoff in both. Basemap: OpenFreeMap.</p>
   </div>
 </div></section>
 
@@ -880,7 +880,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
         <p class="small">A preprint; one run per task; models in a fixed toolkit, not Claude Code or Codex as products; no ArcPy. The paper reports that most models’ outputs were close to the ground truth.</p>
       </div>
       <div style="display:grid;gap:12px">
-        <p><b>Why they failed</b>, across 1,381 wrong answers (a run can have several):</p>
+        <p><b>Why they failed</b>, across 1,381 incorrect runs that produced a trajectory (a run can have several reasons):</p>
         <div class="figure-scroll"><table class="tbl" style="min-width:0">
           <tbody><tr><td>A required step left out</td><td class="n">28.3%</td></tr><tr><td>Steps in the wrong order</td><td class="n">18.4%</td></tr><tr><td>Redoing work already done</td><td class="n">14.4%</td></tr><tr><td>The wrong tool for the step</td><td class="n">13.4%</td></tr><tr><td>A parameter or formula error</td><td class="n">7.8%</td></tr><tr><td>A CRS or reprojection gap</td><td class="n">2.8%</td></tr></tbody>
         </table></div>
@@ -1031,7 +1031,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
       </tbody>
     </table></div>
     <div class="grid2" style="align-items:start">
-      <p class="small">Google replaced Gemini CLI with Antigravity CLI on June 18, 2026 (<a href="https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/">announcement</a>, <a href="https://antigravity.google/docs/gcli-migration">migration guide</a>). Gemini CLI still runs on paid API keys and Gemini Code Assist Standard and Enterprise. GitHub Copilot in VS Code also reads AGENTS.md (<a href="https://code.visualstudio.com/docs/copilot/customization/custom-instructions">docs</a>).</p>
+      <p class="small">Google replaced Gemini CLI with Antigravity CLI for individual users on June 18, 2026 (<a href="https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/">announcement</a>, <a href="https://antigravity.google/docs/gcli-migration">migration guide</a>). Gemini CLI still runs on paid API keys and Gemini Code Assist Standard and Enterprise. GitHub Copilot in VS Code also reads AGENTS.md (<a href="https://code.visualstudio.com/docs/copilot/customization/custom-instructions">docs</a>).</p>
       <p class="small">Checked against each tool’s own help: Claude Code 2.1.332 and Codex 0.172.0 on November 30, Antigravity CLI 1.5.21 on December 2, 2026 (it loaded a project AGENTS.md in a test). Flags change; run <code>--help</code> on yours.</p>
     </div>
   </div>
@@ -1081,7 +1081,7 @@ about what the code will do.</pre></div>
     <div class="grid2" style="align-items:start">
       <video class="video" src="media/demo.mp4" poster="media/demo-still.jpg" muted loop playsinline controls aria-label="A real run: an empty folder, a short AGENTS.md, Claude Code planning and then building a map of 2025 Utah earthquakes"></video>
       <div style="display:grid;gap:12px">
-        <p><b>A real run, November 25, 2026.</b> Claude Code 2.1.330 with Sonnet 5.5, headless. The plan took 57 seconds and asked three questions: what to count, whether to include mine blasts, and which time zone. The build took 2 minutes 12 seconds.</p>
+        <p><b>A practice run, November 25, 2026,</b> with a 50-event file (the December 5 recording used a 48-event download and also mapped 20). Claude Code 2.1.330 with Sonnet 5.5, headless. The plan took 57 seconds and asked three questions: what to count, whether to include mine blasts, and which time zone. The build took 2 minutes 12 seconds.</p>
         <div class="stats"><div class="stat"><b>50</b><span class="small">events in the saved file</span></div><div class="stat"><b>−30</b><span class="small">14 mine blasts, 16 outside Utah</span></div><div class="stat"><b>20</b><span class="small">earthquakes mapped</span></div></div>
         <p class="small">The agent checked its own counts with a second script, but that script used the same outline. Below, the same saved file is redrawn in your browser so you can check it yourself.</p>
       </div>
@@ -1128,7 +1128,7 @@ about what the code will do.</pre></div>
   </div>
   <div class="block">
     <h3>Starter kit</h3>
-    <p class="prose muted">The AGENTS.md is the demo’s with three changes: the SGID state boundary instead of six corners, a Coordinates section naming the EPSG codes, and pyproj allowed for the projection. The demo’s version named no coordinate system. Both scroll sideways if a line runs long.</p>
+    <p class="prose muted">The AGENTS.md is the demo’s with three changes: the SGID state boundary instead of six corners, a Coordinates section naming the EPSG codes, and pyproj allowed for the projection. The November 25 version named no coordinate system. Both scroll sideways if a line runs long.</p>
     <div class="grid2">
       <div class="kit"><div class="row"><b>AGENTS.md</b><button class="btn ghost" type="button" data-copy="tplAgents">Copy</button><span class="toast" aria-live="polite"></span></div><pre class="tpl" id="tplAgents"># AGENTS.md: Utah earthquakes, 2025
 
@@ -1199,7 +1199,7 @@ it is done.
     <div class="cards3">
       <a class="card" href="lab/replay.html"><span class="tag">Session replay</span><h4>A real session, step by step</h4><p class="small">Each step tagged with the harness part it shows, including the moment a check failed and the agent answered it.</p></a>
       <a class="card" href="lab/same-question.html"><span class="tag">Same question, twice</span><h4>The same silent defaults</h4><p class="small">One ArcPy request asked twice with no context, and the AGENTS.md lines that pin the defaults.</p></a>
-      <a class="card" href="lab/forking-paths.html"><span class="tag">Same data, different hot spots</span><h4>8 to 94 hot spots</h4><p class="small">1,138 Utah earthquakes from 2025 and three dials. “Commit first” hides the map until you choose.</p></a>
+      <a class="card" href="lab/forking-paths.html"><span class="tag">Same data, different hot spots</span><h4>57 hot spots, or 10</h4><p class="small">1,138 Utah earthquakes from 2025 and three dials. “Commit first” hides the map until you choose.</p></a>
       <a class="card" href="lab/agents-md.html"><span class="tag">AGENTS.md builder</span><h4>Write it down</h4><p class="small">Checks flag a missing EPSG code, degrees or Web Mercator, and no “done means”.</p></a>
       <a class="card" href="lab/data-card.html"><span class="tag">Agent-ready data card</span><h4>May an AI agent read this?</h4><p class="small">The questions to answer before an agent reads a layer, opening with a real Open SGID layer.</p></a>
     </div>
@@ -1336,7 +1336,7 @@ const EV=[
  ['2025-11-24','Nov 24, 2025','Claude Opus 4.5','The “November inflection”: agents start finishing real engineering work.','agent','https://martinfowler.com/bliki/NovemberInflection.html'],
  ['2026-01-22','Jan 2026','Claude’s constitution','Anthropic publishes a new document describing how Claude is meant to think and behave.','agent','https://www.anthropic.com/constitution'],
  ['2026-02-05','Feb 5, 2026','Claude Opus 4.6','A million-token context, and teams of agents.','agent','https://anthropic.com/news/claude-opus-4-6'],
- ['2026-06-15','Jun 2026','Esri AI assistants','The ArcGIS Pro assistant beta opens to all users.','agent',''],
+ ['2026-06-15','Jun 2026','Esri AI assistants','The ArcGIS Pro assistant beta; orgs can turn it on.','agent',''],
  ['2026-07-20','Jul 2026','Claude approved at Millcreek','I start right after Esri UC in San Diego, and soon add a personal subscription.','city',''],
  ['2026-09-22','Sep 2026','Opus 5.5 and GPT-6 Sol','Opus-class work at lower prices; OpenAI’s GPT-6 family lands.','agent',''],
  ['2026-11-09','Nov 9, 2026','Claude Fable 5.2','And it keeps moving.','agent','']];

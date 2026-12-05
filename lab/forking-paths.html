@@ -35,7 +35,7 @@
   <div style="display:grid;gap:10px">
     <div class="mapbox" id="mapbox">
       <canvas id="cv" role="img" aria-label="Map of Utah with 2025 earthquakes and the hot spots found with the current settings"></canvas>
-      <div class="veil" id="veil" hidden><div style="display:grid;gap:12px;max-width:34ch"><h2>Settings locked</h2><p class="small">You chose them before seeing the result. That is pre-registration: whatever the map shows now is the answer you report.</p><button class="btn" type="button" id="reveal">Show the result</button></div></div>
+      <div class="veil" id="veil" hidden><div style="display:grid;gap:12px;max-width:34ch"><h2>Map hidden</h2><p class="small">You chose them before seeing the result. That is pre-registration: whatever the map shows now is the answer you report.</p><button class="btn" type="button" id="reveal">Show the result</button></div></div>
     </div>
     <p class="small" id="legend">Dots: earthquakes. Orange: hot spots. Numbers: hot spots, largest first.</p>
   </div>
@@ -118,7 +118,7 @@ function logRun(n,km2,commit=false){
 }
 function renderLog(){
  const ns=runs.map(r=>r.n);
- $('log').innerHTML=runs.map((r,i)=>`<li class="${r.commit?'commit':''}"><span>${i+1}</span><span>${r.bw} km · top ${r.pct}% · M${r.mag.toFixed(1)}+</span><span>${r.n} hot</span></li>`).join('');
+ $('log').innerHTML=runs.map((r,i)=>`<li class="${r.commit?'commit':''}"><span>${i+1}</span><span>${r.bw} km · top ${r.pct}% · M${r.mag.toFixed(1)}+</span><span>${r.n} hot${r.commit?' · Committed':''}</span></li>`).join('');
  $('log').scrollTop=1e6;
  $('spread').textContent=runs.length<2?'Try a few settings. Each one is logged here.':`${runs.length} settings tried. They found between ${Math.min(...ns)} and ${Math.max(...ns)} hot spots. Any one of these maps could be the one that gets reported.`;
 }

@@ -135,7 +135,7 @@ function render(){
  $('lint').innerHTML=lint(o,text).map(([k,t])=>`<li><span class="${icon[k]}">${lab[k]}</span><span></span></li>`).join('');
  [...$('lint').querySelectorAll('li span:last-child')].forEach((s,i)=>s.textContent=lint(o,text)[i][1]);
  $('files').innerHTML='<span class="tag cool">Codex: AGENTS.md</span><span class="tag cool">Claude Code: CLAUDE.md with @AGENTS.md</span><span class="tag cool">Antigravity CLI and VS Code Copilot: AGENTS.md</span>';
- $('howto').textContent='Save it as AGENTS.md in the project folder. Claude Code reads CLAUDE.md, so add a one-line CLAUDE.md that says @AGENTS.md. Codex, Google’s Antigravity CLI and GitHub Copilot in VS Code read AGENTS.md as it is. (Gemini CLI, which Antigravity replaced in June 2026, reads GEMINI.md unless you set context.fileName.)';
+ $('howto').textContent='Save it as AGENTS.md in the project folder. Claude Code reads CLAUDE.md, so add a one-line CLAUDE.md that says @AGENTS.md. Codex, Google’s Antigravity CLI and GitHub Copilot in VS Code read AGENTS.md as it is. (Gemini CLI, which Antigravity replaced for individual users in June 2026, reads GEMINI.md unless you set context.fileName.)';
  try{localStorage.setItem('agentsmd-draft',JSON.stringify(o))}catch(e){}
 }
 $('f').addEventListener('input',render);$('f').addEventListener('change',render);
