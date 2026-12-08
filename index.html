@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>From Chat Window to Agent</title>
+<meta name="claude:search" content="A field guide to working with AI agents on GIS data, with interactive examples: how agent tools work, one recorded run from question to checked answer, five habits, a first session, starter files and a small lab. Outside sources are from fall 2026. A long page in seven numbered parts with a contour-map header.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -99,9 +100,7 @@ code,.mono{font-family:var(--mono);font-size:.9em}
 .tl-wrap{overflow-x:auto}
 .tl{position:relative;min-width:720px;height:160px;margin-top:6px}
 .tl .era{position:absolute;top:56px;height:10px;border-radius:5px}
-.tl .era.chat{background:var(--cool-soft);border:1px solid var(--cool)}
 .tl .era.agent{background:var(--accent-soft);border:1px solid var(--accent)}
-.tl .eralabel{position:absolute;top:26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
 .tl .year{position:absolute;top:128px;font-family:var(--mono);font-size:12px;color:var(--muted);transform:translateX(-50%)}
 .tl .tick{position:absolute;top:50px;width:1px;height:22px;background:var(--line)}
 .tl button.ev{position:absolute;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:3px solid var(--surface);background:var(--cool);cursor:pointer;padding:0}
@@ -250,11 +249,6 @@ svg.diagram .gate{stroke:var(--accent);stroke-dasharray:5 4;fill:none;stroke-wid
 
 
 /* engineers, beyond, context */
-.dhh{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
-.dhh li{display:grid;gap:4px;align-content:start;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
-.dhh li span{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.dhh li p{font-size:14.5px}
-.dhh li.warn{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
 .vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media (max-width:520px){.vs{grid-template-columns:minmax(0,1fr)}}
 .bz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -309,8 +303,8 @@ footer .wrap{display:grid;gap:10px}
     <h1>From chat window to agent</h1>
     <p class="lede">A field guide to working with AI agents on GIS data: how the tools work, one run from question to checked answer, five habits that keep the work honest, and how to start your first session.</p>
     <div class="meta"><span>Brian Busch, GISP · City of Millcreek, Utah</span><span>40.69° N, 111.87° W</span></div>
-    <div class="scalebar" aria-hidden="true"><span></span><span></span><span></span><span></span><em style="font-style:normal;margin-left:8px">0 · 1 · 2 · 3 · 4 years of change</em></div>
-    <p class="note"><b>Personal notes, not City of Millcreek or UGRC guidance.</b> The map challenge work used public data and personal accounts. Vendor details come from each vendor’s public pages as of November 25, 2026.</p>
+    <div class="scalebar" aria-hidden="true"><span></span><span></span><span></span><span></span><em style="font-style:normal;margin-left:8px">Sep · Oct · Nov · Dec 2026</em></div>
+    <p class="note"><b>Personal notes, not City of Millcreek or UGRC guidance.</b> The map challenge work used public data and personal accounts. Outside sources are from fall 2026, because this changes fast. Vendor details were checked December 8, 2026.</p>
   </div>
 </header>
 
@@ -331,7 +325,7 @@ footer .wrap{display:grid;gap:10px}
 <main>
 <!-- ACT 1 -->
 <section class="act" id="act1"><div class="wrap">
-  <div class="act-head"><span class="act-num">1</span><h2>What changed</h2><p>In four years, AI went from a chat window you pasted code out of to agents that plan, write, run and fix their own work.</p></div>
+  <div class="act-head"><span class="act-num">1</span><h2>What changed</h2><p>A chat window hands you code to paste. An agent plans, writes, runs and fixes its own work, and the tools have changed again just since September.</p></div>
 
   <div class="block">
     <p class="eyebrow">The hook · Day 10 of the #30DayMapChallenge</p>
@@ -341,40 +335,29 @@ footer .wrap{display:grid;gap:10px}
   </div>
 
   <div class="block">
-    <h3>Four years on one timeline</h3>
+    <h3>Just since September</h3>
     <p class="prose muted">Click a point. Dots are placed to scale by date; close dates sit on a second row.</p>
     <div class="panel">
-      <div class="tl-legend" aria-hidden="true"><span><b style="background:var(--cool)"></b>Chat-window era</span><span><b style="background:var(--accent)"></b>Agent era</span><span><b style="background:var(--good)"></b>At the City of Millcreek</span></div>
-      <div class="tl-wrap"><div class="tl" id="tl" role="group" aria-label="Timeline of AI coding milestones"></div></div>
+      <div class="tl-legend" aria-hidden="true"><span><b style="background:var(--accent)"></b>New models</span><span><b style="background:var(--good)"></b>In Utah</span></div>
+      <div class="tl-wrap"><div class="tl" id="tl" role="group" aria-label="Timeline of AI news since September 2026"></div></div>
       <div class="tl-detail" id="tlDetail" aria-live="polite"></div>
     </div>
-    <p class="small">METR measures the length of software tasks a model completes half the time, not GIS tasks. Since 2024 that has doubled roughly every 3 to 4 months; over 2019 to 2025, about every 7 (<a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/">METR, January 2026</a>).</p>
+    <p class="small">The names will change again by spring. The habits won’t.</p>
   </div>
 
   <div class="block">
-    <p class="eyebrow">Outside GIS</p>
-    <h3>Software engineers changed their minds</h3>
-    <p class="prose muted">DHH, who created Ruby on Rails, was a loud skeptic. On the <a href="https://lexfridman.com/dhh-2-transcript/">Lex Fridman Podcast #501</a> (August 2026) he walked through how that changed. One experienced engineer’s account at a small company, paraphrased.</p>
-    <ol class="dhh" id="dhhSteps" aria-label="DHH on AI coding"></ol>
-    <p class="small">Paraphrased from the transcript; timestamps approximate.</p>
+    <h3>Two ways to work with it</h3>
     <div class="vs">
       <div class="card"><span class="tag bad">Vibe coding</span><h4>Never reading the code</h4><p class="small">Fine for a throwaway prototype. Risky for anything people depend on.</p></div>
       <div class="card"><span class="tag good">Agentic engineering</span><h4>Directing and reviewing agents</h4><p class="small">You set the architecture and the rules, the agents write, and you read what matters. This is the job now.</p></div>
     </div>
-    <p class="small">Martin Fowler names November 2025 the <a href="https://martinfowler.com/bliki/NovemberInflection.html">“November inflection.”</a></p>
-  </div>
-
-  <div class="block">
-    <h3>Not just GIS, and not just developers</h3>
-    <div class="bz-grid" id="bzGrid"></div>
-    <p class="small">Vendor-published examples, not independent evaluations. The habits in Act 4 transfer to all of them.</p>
   </div>
 
   <div class="block">
     <h3>You were the loop. Now you’re the gate.</h3>
-    <div class="chips" role="group" aria-label="Choose an era">
-      <button class="chip" type="button" id="era2023" aria-pressed="false">2023: chat window</button>
-      <button class="chip" type="button" id="era2026" aria-pressed="true">2026: agent</button>
+    <div class="chips" role="group" aria-label="Choose one">
+      <button class="chip" type="button" id="era2023" aria-pressed="false">Chat window</button>
+      <button class="chip" type="button" id="era2026" aria-pressed="true">Agent</button>
       <button class="chip" type="button" id="loopPause" style="margin-left:auto">Pause steps</button>
     </div>
     <div class="panel loop">
@@ -420,7 +403,7 @@ footer .wrap{display:grid;gap:10px}
       <div class="chips" id="hnParts" role="group" aria-label="Harness parts, pressed means on" style="margin-top:12px"></div>
       <div class="hn-out" id="hnOut" aria-live="polite"></div>
     </div>
-    <p class="small">Adapted from Nick Saraev, <a href="https://www.youtube.com/watch?v=lNum1UFDYn0">“AI Harness: An In-Depth Explanation”</a> (October 2026, 25 minutes); the GIS examples are mine. The loop a harness runs (think, call a tool, check it’s allowed, run it, read the result, repeat) is usually called ReAct, after <a href="https://arxiv.org/abs/2210.03629">Yao and others, 2022</a>.</p>
+    <p class="small">Adapted from Nick Saraev, <a href="https://www.youtube.com/watch?v=lNum1UFDYn0">“AI Harness: An In-Depth Explanation”</a> (October 2026, 25 minutes); the GIS examples are mine. The loop a harness runs (think, call a tool, check it’s allowed, run it, read the result, repeat) is usually called ReAct.</p>
   </div>
 
   <div class="block">
@@ -495,7 +478,7 @@ footer .wrap{display:grid;gap:10px}
         </div>
       </div>
       <p><b>Keep the start of each session short and stable. Everything loaded there is space your work can't use.</b></p>
-      <p class="small">Sources: <a href="https://code.claude.com/docs/en/context-window">Claude Code context window docs</a> (/context, /clear, /compact, auto-compaction), <a href="https://www.trychroma.com/research/context-rot">Chroma “Context Rot”</a> (18 models, July 2025), <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a>.</p>
+      <p class="small">Sources: <a href="https://code.claude.com/docs/en/context-window">Claude Code context window docs</a> (/context, /clear, /compact, auto-compaction), <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">prompt caching</a>.</p>
     </div>
   </div>
 
@@ -867,24 +850,24 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
   </div>
 
   <div class="block" id="verifiers">
-    <p class="eyebrow">Habit 2 · What the research says</p>
+    <p class="eyebrow">Habit 2 · What this fall’s tests say</p>
     <h3>Guardrails today, verifiers tomorrow</h3>
     <div class="grid2" style="align-items:start">
       <div style="display:grid;gap:12px">
-        <p class="small"><b>A dated snapshot, not a ranking.</b> Benchmarks in this field go stale in months: by December most of the models below already have newer versions. Read it for the failure pattern on the right, not for which model won.</p>
-        <p><a href="https://arxiv.org/abs/2608.01645">GISAgentBench</a> (Pothuri and others, August 2026) built 349 tasks from real GIS Stack Exchange questions on public data, each with an exact expected output, and ran six models in one fixed open-source toolkit (128 tools over QGIS, GDAL, GeoPandas and others).</p>
+        <p><b>My own small test.</b> I gave agents 13 GIS tasks with known answers, and plain code did the grading.</p>
         <div class="figure-scroll"><table class="tbl" style="min-width:0">
-          <thead><tr><th>Model</th><th>Exactly right</th></tr></thead>
-          <tbody><tr><td>Gemini 3.1 Pro</td><td class="n">32.7%</td></tr><tr><td>Claude 4.6 Opus</td><td class="n">29.5%</td></tr><tr><td>DeepSeek V4 Pro</td><td class="n">27.5%</td></tr><tr><td>GPT-5.4</td><td class="n">22.9%</td></tr><tr><td>Qwen3.6 27B</td><td class="n">17.8%</td></tr><tr><td>GPT-OSS 120B</td><td class="n">12.3%</td></tr></tbody>
+          <thead><tr><th>Setup</th><th>Passed</th></tr></thead>
+          <tbody><tr><td>Six current ones</td><td class="n">13 of 13 each</td></tr><tr><td>Claude Haiku 4.5, older and smaller</td><td class="n">9 of 13</td></tr></tbody>
         </table></div>
-        <p class="small">A preprint; one run per task; models in a fixed toolkit, not Claude Code or Codex as products; no ArcPy. The paper reports that most models’ outputs were close to the ground truth.</p>
+        <p class="small">One run per task, so it can’t rank models. But look at how the older one failed: it drew a watershed of 0.06 square miles where the real one is 49, and called it “Perfect!” The <a href="https://github.com/buschbrian/open-gis-agent-bench">tasks and results</a> are public.</p>
       </div>
       <div style="display:grid;gap:12px">
-        <p><b>Why they failed</b>, across 1,381 incorrect runs that produced a trajectory (a run can have several reasons):</p>
+        <p><b>A second model helps.</b> In <a href="https://arxiv.org/abs/2610.01471">an October 2026 study</a> (Song), AI reviewers got two tries at finding 150 planted errors.</p>
         <div class="figure-scroll"><table class="tbl" style="min-width:0">
-          <tbody><tr><td>A required step left out</td><td class="n">28.3%</td></tr><tr><td>Steps in the wrong order</td><td class="n">18.4%</td></tr><tr><td>Redoing work already done</td><td class="n">14.4%</td></tr><tr><td>The wrong tool for the step</td><td class="n">13.4%</td></tr><tr><td>A parameter or formula error</td><td class="n">7.8%</td></tr><tr><td>A CRS or reprojection gap</td><td class="n">2.8%</td></tr></tbody>
+          <thead><tr><th>Two reviews by</th><th>Errors found</th></tr></thead>
+          <tbody><tr><td>The same model, starting fresh each time</td><td class="n">42.7%</td></tr><tr><td>The same model, then a different one</td><td class="n">56.7%</td></tr></tbody>
         </table></div>
-        <p class="small">The top failures are workflow failures, not projections. That’s an argument for reading the plan, not only for a CRS check.</p>
+        <p class="small">A preprint, and not about GIS. The second model may have helped because it was stronger, not just because it was different. Either way, plenty got through.</p>
       </div>
     </div>
     <div class="cards3">
@@ -931,7 +914,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
 
 <!-- ACT 4 -->
 <section class="act" id="act4"><div class="wrap">
-  <div class="act-head"><span class="act-num">5</span><h2>At work</h2><p>The same habits at the city, with the city’s approved tools; what other GIS people are doing; and the personal sandbox where most of the habits were learned.</p></div>
+  <div class="act-head"><span class="act-num">5</span><h2>At work</h2><p>The same habits at the city, with the city’s approved tools; what others are doing; and the personal sandbox where most of the habits were learned.</p></div>
   <div class="block">
     <h3>At the city: a narrower lane</h3>
     <div class="lanes">
@@ -952,14 +935,12 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
   </div>
   <div class="block">
     <p class="eyebrow">Outside my desk</p>
-    <h3>Other GIS people doing this work</h3>
-    <p class="prose muted">Eight examples from other practitioners, governments, researchers and vendors, found in November 2026. The Cloud-Native Geospatial Forum at Snowbird in October even had a session asking whether that community should build its own geospatial agentic harness. Each card says what kind of source it is: vendor and self-reported results are claims, not independent evaluations.</p>
+    <h3>Who else is doing this</h3>
+    <p class="prose muted">Six examples from practitioners, government, researchers and vendors, all from this fall. The Cloud-Native Geospatial Forum at Snowbird in October even had a session asking whether that community should build its own geospatial agentic harness. Each card says what kind of source it is: vendor and self-reported results are claims, not independent evaluations.</p>
     <div class="bz-grid">
       <div class="card"><span class="tag good">Practitioner · CNG Forum</span><h4>Ujaval Gandhi: a rules file, then explicit checks</h4><p class="small">Recorded at the forum: an agents.md that steers the agent to trusted libraries (GeoPandas, Xarray, rioxarray), explicit checks such as where a hotspot should appear, and a warning that agents “will always produce something.”</p><a class="small" href="https://mapscaping.com/podcast/agentic-coding-for-gis-people/">MapScaping, November 2026 ↗</a></div>
       <div class="card"><span class="tag good">Open project · CNG Forum</span><h4>Portolan: data catalogs written for agents</h4><p class="small">A serverless spatial data infrastructure where every catalog must ship READMEs and AGENTS.md files. Its demo has an agent publishing ten Open Data Philly housing datasets. Early stage, by its own account.</p><a class="small" href="https://cloudnativegeo.org/blog/2026/09/introducing-portolan/">CNG blog, September 2026 ↗</a></div>
-      <div class="card"><span class="tag good">Practitioner · CNG Forum</span><h4>Ian Schuler: make data reachable</h4><p class="small">“If your data isn’t available to agents, it just won’t be part of the conversation anymore.” His guardrail: the agent fetches real data rather than inventing the answer. The episode was sponsored by the forum.</p><a class="small" href="https://mapscaping.com/podcast/the-great-retooling/">MapScaping, June 2026 ↗</a></div>
-      <div class="card"><span class="tag cool">Government · independent reporting</span><h4>Maricopa County’s “Mari”</h4><p class="small">IBM Watson agents call Esri GIS tools for nearest-facility and parcel lookups. Tested on 11,000 prompts, live since June 2026, 12,000+ questions. Staff review conversations in a curation dashboard; they’re purged after about 13 months.</p><a class="small" href="https://statescoop.com/cities-ai-chatbots-dimension-geography/">StateScoop, August 2026 ↗</a></div>
-      <div class="card"><span class="tag cool">Government · independent reporting</span><h4>DC Compass</h4><p class="small">Plain-language questions and maps over more than 700 public datasets on the District’s Esri-based open data. The city’s technology office still calls it a beta, and the reporting flags making sure answers match official data.</p><a class="small" href="https://statescoop.com/cities-ai-chatbots-dimension-geography/">StateScoop, August 2026 ↗</a></div>
+      <div class="card"><span class="tag cool">Government · news report</span><h4>Utah’s AI order</h4><p class="small">Gov. Cox signed an executive order on October 6. It tells state agencies to require AI literacy training and to look for places to use AI.</p><a class="small" href="https://www.route-fifty.com/artificial-intelligence/2026/10/utah-governors-pro-human-ai-order-directs-state-government-use-responsible-artificial-intelligence/416462/">Utah News Dispatch, via Route Fifty, October 2026 ↗</a></div>
       <div class="card"><span class="tag">Vendor research</span><h4>Google’s Geospatial Reasoning agent</h4><p class="small">Plans multi-step analysis across Earth Engine and weather, flood and population models, and shows its plan and sources so experts can check them: “a strong first draft for experts to review and build on, not a final answer.” Results are self-reported.</p><a class="small" href="https://research.google/blog/putting-earth-ai-to-work-geospatial-agents-for-our-planets-biggest-challenges/">Google Research, October 2026 ↗</a></div>
       <div class="card"><span class="tag bad">Preprint · the caution</span><h4>“Trust Before Autonomy”</h4><p class="small">A review of 12 agentic Earth-observation and GIS benchmark studies: only one repeated its runs, none measured whether agents know when they’re unsure, and task success ran up to 54 points ahead of correct tool use. “Current evidence justifies assistive roles only.”</p><a class="small" href="https://arxiv.org/abs/2610.18789">arXiv, October 2026 ↗</a></div>
       <div class="card"><span class="tag">Vendor interview</span><h4>Esri’s plans</h4><p class="small">Native MCP in ArcGIS Enterprise from November 2026 and ArcGIS Online in early 2027; agents limited “by design … to avoid people from making the wrong calls,” with a person kept in the loop.</p><a class="small" href="https://www.xyht.com/cartography-2/agentic-ai-has-to-know-where-it-is/">xyHt, October 2026 ↗</a></div>
@@ -987,7 +968,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
       <div style="display:grid;gap:16px">
         <div class="stats"><div class="stat"><b>1,170</b><span class="small">commits since July 23, 2026</span></div><div class="stat"><b>124</b><span class="small">merged pull requests</span></div><div class="stat"><b>424</b><span class="small">reservoirs, 11 states, daily</span></div></div>
         <p>A personal project on the ArcGIS Maps SDK for JavaScript and Calcite. Every reservoir is admitted by a written ruling, and every change goes through a branch, tests and a review.</p>
-        <p class="small">Shaped by <a href="https://code.claude.com/docs/en/best-practices">Anthropic’s best practices</a>, Boris Cherny’s workflow (<a href="https://www.infoq.com/news/2026/01/claude-code-creator-workflow">InfoQ</a>), <a href="https://github.com/addyosmani/agent-skills">Addy Osmani’s agent-skills</a>, the community <a href="https://github.com/multica-ai/andrej-karpathy-skills">Karpathy guidelines</a> and <a href="https://github.com/mattpocock/skills">Matt Pocock’s skills</a>. <a href="https://buschbrian.github.io/western-water-dashboard/">Open the dashboard</a>.</p>
+        <p class="small">Shaped by <a href="https://code.claude.com/docs/en/best-practices">Anthropic’s best practices</a>, Boris Cherny’s workflow, <a href="https://github.com/addyosmani/agent-skills">Addy Osmani’s agent-skills</a>, the community <a href="https://github.com/multica-ai/andrej-karpathy-skills">Karpathy guidelines</a> and <a href="https://github.com/mattpocock/skills">Matt Pocock’s skills</a>. <a href="https://buschbrian.github.io/western-water-dashboard/">Open the dashboard</a>.</p>
       </div>
     </div>
   </div>
@@ -995,7 +976,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
 
 <!-- ACT 5 -->
 <section class="act" id="act5"><div class="wrap">
-  <div class="act-head"><span class="act-num">6</span><h2>Responsibility</h2><p>Questions to ask any AI vendor, with one vendor’s published answers as of November 25, 2026. Terms change; check your own agreement.</p></div>
+  <div class="act-head"><span class="act-num">6</span><h2>Responsibility</h2><p>Questions to ask any AI vendor, with one vendor’s published answers as of December 8, 2026. Terms change; check your own agreement.</p></div>
   <div class="block">
     <div class="vq">
       <div class="vq-list" id="vqList" role="group" aria-label="Questions"></div>
@@ -1031,8 +1012,8 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
       </tbody>
     </table></div>
     <div class="grid2" style="align-items:start">
-      <p class="small">Google replaced Gemini CLI with Antigravity CLI for individual users on June 18, 2026 (<a href="https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/">announcement</a>, <a href="https://antigravity.google/docs/gcli-migration">migration guide</a>). Gemini CLI still runs on paid API keys and Gemini Code Assist Standard and Enterprise. GitHub Copilot in VS Code also reads AGENTS.md (<a href="https://code.visualstudio.com/docs/copilot/customization/custom-instructions">docs</a>).</p>
-      <p class="small">Checked against each tool’s own help: Claude Code 2.1.332 and Codex 0.172.0 on November 30, Antigravity CLI 1.5.21 on December 2, 2026 (it loaded a project AGENTS.md in a test). Flags change; run <code>--help</code> on yours.</p>
+      <p class="small">GitHub Copilot in VS Code also reads AGENTS.md (<a href="https://code.visualstudio.com/docs/copilot/customization/custom-instructions">docs</a>).</p>
+      <p class="small">Checked December 8, 2026, on Claude Code 2.1.333, Codex 0.173.0 and Antigravity CLI 1.5.26. Flags change; run <code>--help</code> on yours.</p>
     </div>
   </div>
 
@@ -1040,7 +1021,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
     <h3>Tips that carry across tools</h3>
     <ol class="steps list">
       <li><b>Start every folder with a short AGENTS.md:</b> goal, data, coordinates with the EPSG code, known traps, rules, and what done means.</li>
-      <li><b>Plan first, and read the plan.</b> Most benchmark failures were a missing step or steps out of order; the plan is where you catch them.</li>
+      <li><b>Plan first, and read the plan.</b> A missing step, or steps in the wrong order, is easiest to catch there.</li>
       <li><b>Give it a check it can run.</b> In Claude Code, a hook can run your check after every edit; exit code 2 sends the message back to the agent.</li>
       <li><b>Put hard rules in settings, not prose:</b> deny rules, sandbox modes, approval modes. Prose is a request; settings are enforced.</li>
       <li><b>One task per session.</b> Clear between tasks; when a long session fills up, summarize it (<code>/compact</code> in Claude Code).</li>
@@ -1073,7 +1054,7 @@ about what the code will do.</pre></div>
           <div><b>Building</b><span>Scripts with checks: a mid-tier model.</span></div>
           <div><b>Hard calls</b><span>Design, tricky bugs, review: the top tier.</span></div>
         </div>
-        <p class="small">Once you’re comfortable, try a cheaper model on a task you know well and see where it trips. In one GIS benchmark this year, the two smaller open models finished fewer tasks and made three to four times as many tool-call errors (12.0% and 9.5%, against 2.9 to 4.3% for the rest). Keep the checks on.</p>
+        <p class="small">Once you’re comfortable, try a cheaper model on a task you know well and see where it trips. In my own test this fall, an older, smaller model passed 9 of 13 tasks that the current ones all passed. Keep the checks on.</p>
       </div>
     </div>
   </div>
@@ -1222,32 +1203,28 @@ it is done.
       </ul></div>
       <div><b>Other vendors’ published answers</b><ul>
         <li><a href="https://openai.com/enterprise-privacy/">OpenAI: Enterprise privacy</a></li>
-        <li><a href="https://openai.com/global-affairs/introducing-chatgpt-gov/">OpenAI: ChatGPT Gov</a></li>
         <li><a href="https://support.google.com/a/answer/15706919">Google: Generative AI in Workspace Privacy Hub</a></li>
         <li><a href="https://workspace.google.com/security/ai-privacy/">Google Workspace: generative AI security and compliance</a></li>
         <li><a href="https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-privacy">Microsoft: Data, privacy and security for Copilot</a></li>
       </ul></div>
-      <div><b>How AI is actually used (dated)</b><ul>
-        <li><a href="https://www.gallup.com/699797/indicator-artificial-intelligence.aspx">Gallup: AI use at work, August 2026</a></li>
-        <li><a href="https://icma.org/articles/pm-magazine/ai-adoption-state-and-local-government-what-drives-success-and-employee-confidence">ICMA / MissionSquare: state and local employees (surveyed Jan 2025)</a></li>
-        <li><a href="https://stackoverflow.blog/2026/05/27/agents-on-a-leash-agentic-ai-remains-mostly-monitored-at-work/">Stack Overflow: agents on a leash, May 2026</a></li>
-        <li><a href="https://www.anthropic.com/research/measuring-agent-autonomy">Anthropic: measuring agent autonomy, Feb 2026 (vendor)</a></li>
-        <li><a href="https://openai.com/index/the-state-of-enterprise-ai-2025-report/">OpenAI: State of Enterprise AI, Dec 2025 (vendor)</a></li>
-        <li><a href="https://www.govtech.com/workforce/nascio-2026-state-cio-survey-finding-a-path-to-ai-maturity">NASCIO 2026 State CIO Survey (GovTech)</a></li>
+      <div><b>AI in government, fall 2026</b><ul>
+        <li><a href="https://www.route-fifty.com/artificial-intelligence/2026/10/utah-governors-pro-human-ai-order-directs-state-government-use-responsible-artificial-intelligence/416462/">Utah’s AI order (Route Fifty, October)</a></li>
+        <li><a href="https://www.route-fifty.com/artificial-intelligence/2026/11/state-ai-officer-roles-are-growing-face-complex-challenges-report-says/417449/">State AI officers survey (Route Fifty, November)</a></li>
+        <li><a href="https://www.govtech.com/workforce/nascio-2026-state-cio-survey-finding-a-path-to-ai-maturity">NASCIO State CIO Survey (GovTech, September)</a></li>
       </ul></div>
       <div><b>Skills and practice</b><ul>
         <li><a href="https://github.com/anthropics/skills">anthropics/skills</a></li>
         <li><a href="https://github.com/addyosmani/agent-skills">addyosmani/agent-skills</a></li>
         <li><a href="https://github.com/mattpocock/skills">mattpocock/skills</a></li>
         <li><a href="https://github.com/multica-ai/andrej-karpathy-skills">Karpathy guidelines (community)</a></li>
-        <li><a href="https://www.infoq.com/news/2026/01/claude-code-creator-workflow">How Claude Code’s creator works (InfoQ)</a></li>
         <li><a href="https://agentskills.io">Agent Skills open format</a></li>
       </ul></div>
       <div><b>GIS agents: research and writing</b><ul>
         <li><a href="https://blog.geomusings.com/2026/10/19/neuro-symbolic-ai-and-the-geospatial-workload/">Bill Dollins: Neuro-Symbolic AI and the Geospatial Workload</a></li>
         <li><a href="https://davidgsmith.net/thoughts/the-case-for-neurosymbolic-ai-in-geospatial-workloads.html">David G. Smith: The Case for Neurosymbolic AI in Geospatial Workloads</a></li>
         <li><a href="https://davidgsmith.net/thoughts.html">David G. Smith: Thoughts</a></li>
-        <li><a href="https://arxiv.org/abs/2608.01645">GISAgentBench (preprint)</a></li>
+        <li><a href="https://github.com/buschbrian/open-gis-agent-bench">Open GIS Agent Bench (mine)</a></li>
+        <li><a href="https://arxiv.org/abs/2610.01471">When Does a Second Model Help? (preprint)</a></li>
         <li><a href="https://arxiv.org/abs/2610.18789">Trust Before Autonomy (preprint)</a></li>
         <li><a href="https://arxiv.org/abs/2610.15750">Google Earth AI Geospatial Reasoning Agent report (preprint)</a></li>
         <li><a href="https://arxiv.org/abs/2610.09112">GeoNatureAgent (preprint)</a></li>
@@ -1263,10 +1240,7 @@ it is done.
         <li><a href="https://duckdb.org/docs/stable/core_extensions/spatial/overview">DuckDB spatial</a></li>
       </ul></div>
       <div><b>Context</b><ul>
-        <li><a href="https://martinfowler.com/bliki/NovemberInflection.html">Martin Fowler: November Inflection</a></li>
-        <li><a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/">METR: Time Horizon 1.1</a></li>
         <li><a href="https://www.youtube.com/watch?v=lNum1UFDYn0">Nick Saraev: AI harnesses, explained (video)</a></li>
-        <li><a href="https://arxiv.org/abs/2210.03629">ReAct: reasoning and acting (Yao and others, 2022)</a></li>
         <li><a href="https://anthropic.skilljar.com/ai-fluency-framework-foundations">AI Fluency course</a></li>
         <li><a href="https://claude.com/solutions/government">Claude for Government</a></li>
         <li><a href="https://buschbrian.github.io/projects/">My 30 Day Map Challenge maps</a></li>
@@ -1326,30 +1300,19 @@ const hs=$('#hookStrip');MODELS.forEach(m=>hs.append(el('img',{src:`media/day10-
 
 /* timeline */
 const EV=[
- ['2022-11-30','Nov 30, 2022','ChatGPT','The chat-window era starts: Python pasted out of a chat window, errors pasted back in.','chat','https://openai.com/index/chatgpt/'],
- ['2023-03-14','Mar 14, 2023','GPT-4','arcpy and GDAL snippets that usually ran.','chat','https://openai.com/index/gpt-4/'],
- ['2023-07-06','Jul 2023','Code Interpreter','The chat runs code on a file you upload.','chat',''],
- ['2024-10-22','Oct 2024','A coding test jumps','The best published score on SWE-bench Verified, a test built from real repository bugs, climbs from 33% in August to 49%.','chat','https://www.anthropic.com/news/swe-bench-sonnet'],
- ['2025-02-24','Feb 24, 2025','Claude Code preview','Agents move into the terminal: they read your files and run the code themselves.','agent','https://www.anthropic.com/news/claude-3-7-sonnet'],
- ['2025-04-16','Apr 16, 2025','Codex CLI','OpenAI’s terminal agent ships.','agent',''],
- ['2025-05-22','May 22, 2025','Claude Code generally available','Alongside Claude 4.','agent','https://www.anthropic.com/news/claude-4'],
- ['2025-11-24','Nov 24, 2025','Claude Opus 4.5','The “November inflection”: agents start finishing real engineering work.','agent','https://martinfowler.com/bliki/NovemberInflection.html'],
- ['2026-01-22','Jan 2026','Claude’s constitution','Anthropic publishes a new document describing how Claude is meant to think and behave.','agent','https://www.anthropic.com/constitution'],
- ['2026-02-05','Feb 5, 2026','Claude Opus 4.6','A million-token context, and teams of agents.','agent','https://anthropic.com/news/claude-opus-4-6'],
- ['2026-06-15','Jun 2026','Esri AI assistants','The ArcGIS Pro assistant beta; orgs can turn it on.','agent',''],
- ['2026-07-20','Jul 2026','Claude approved at Millcreek','I start right after Esri UC in San Diego, and soon add a personal subscription.','city',''],
- ['2026-09-22','Sep 2026','Opus 5.5 and GPT-6 Sol','Opus-class work at lower prices; OpenAI’s GPT-6 family lands.','agent',''],
- ['2026-11-09','Nov 9, 2026','Claude Fable 5.2','And it keeps moving.','agent','']];
-const t0=Date.parse('2022-09-01'),t1=Date.parse('2026-12-31'),pct=d=>((Date.parse(d)-t0)/(t1-t0)*100);
+ ['2026-09-22','Sep 22','Claude Opus 5.5','The model I use most.','agent','https://www.anthropic.com/claude-opus-5-5'],
+ ['2026-09-28','Sep 28','Claude Sonnet 5.5','I hand it research and smaller jobs.','agent','https://www.anthropic.com/claude-sonnet-5-5'],
+ ['2026-10-06','Oct 6','Utah’s AI order','Gov. Cox signs an executive order. State agencies are told to train their employees in AI and look for places to use it.','city','https://www.route-fifty.com/artificial-intelligence/2026/10/utah-governors-pro-human-ai-order-directs-state-government-use-responsible-artificial-intelligence/416462/'],
+ ['2026-10-07','Oct 7','Claude Haiku 5.5','Anthropic’s small model.','agent','https://www.anthropic.com/claude-haiku-5-5'],
+ ['2026-11-09','Nov 9','Claude Fable 5.2','Anthropic’s newest.','agent','https://www.anthropic.com/claude-fable-and-mythos-5-2'],
+ ['2026-11-17','Nov 17','GPT-6.2','OpenAI’s newest, in two versions: Astra and Sol.','agent','https://help.openai.com/en/articles/9624314-model-release-notes'],
+ ['2026-11-30','November','Gemini 4 Neon','Google’s newest. Its recap doesn’t give the day, so this dot sits at the end of the month.','agent','https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/']];
+const t0=Date.parse('2026-08-24'),t1=Date.parse('2026-12-31'),pct=d=>((Date.parse(d)-t0)/(t1-t0)*100);
 const tl=$('#tl');
-const ERA='2025-02-24';
-tl.append(el('div',{class:'era chat',style:`left:${pct('2022-11-30')}%;width:${pct(ERA)-pct('2022-11-30')}%`}));
-tl.append(el('div',{class:'era agent',style:`left:${pct(ERA)}%;width:${100-pct(ERA)}%`}));
-tl.append(el('span',{class:'eralabel',style:`left:${pct('2022-11-30')}%;color:var(--cool)`,text:'Chat window era: you run the code'}));
-tl.append(el('span',{class:'eralabel',style:`left:${pct(ERA)}%;color:var(--accent)`,text:'Agent era: the agent runs the code'}));
-['2023','2024','2025','2026'].forEach(y=>{const p=pct(y+'-01-01');tl.append(el('span',{class:'tick',style:`left:${p}%`}));tl.append(el('span',{class:'year',style:`left:${p}%`,text:y}))});
+tl.append(el('div',{class:'era agent',style:'left:0;width:100%'}));
+[['09','Sep'],['10','Oct'],['11','Nov'],['12','Dec']].forEach(([m,n])=>{const p=pct(`2026-${m}-01`);tl.append(el('span',{class:'tick',style:`left:${p}%`}));tl.append(el('span',{class:'year',style:`left:${p}%`,text:n}))});
 const LANE_TOP=[47,83],lastX=[-1e9,-1e9];
-let tlSel=7;const evBtns=EV.map((e,i)=>{const x=pct(e[0])/100*720;let ln=lastX.findIndex(v=>x-v>=32);if(ln<0)ln=1;lastX[ln]=x;
+let tlSel=0;const evBtns=EV.map((e,i)=>{const x=pct(e[0])/100*720;let ln=lastX.findIndex(v=>x-v>=32);if(ln<0)ln=1;lastX[ln]=x;
  if(ln>0)tl.append(el('span',{class:'stem',style:`left:${pct(e[0])}%;top:66px;height:${LANE_TOP[ln]-66}px`}));
  const b=el('button',{class:'ev '+e[4],style:`left:${pct(e[0])}%;top:${LANE_TOP[ln]}px`,'aria-label':`${e[1]}: ${e[2]}`,'aria-pressed':'false',type:'button'});b.onclick=()=>showEv(i);tl.append(b);return b});
 function showEv(i){tlSel=(i+EV.length)%EV.length;evBtns.forEach((b,j)=>b.setAttribute('aria-pressed',j===tlSel));const tw=tl.parentElement;if(tw.scrollWidth>tw.clientWidth)tw.scrollLeft=evBtns[tlSel].offsetLeft-tw.clientWidth/2;const e=EV[tlSel];const d=$('#tlDetail');d.innerHTML='';
@@ -1357,7 +1320,7 @@ function showEv(i){tlSel=(i+EV.length)%EV.length;evBtns.forEach((b,j)=>b.setAttr
  const next=el('button',{class:'chip',type:'button','aria-label':'Next milestone',text:'→'});next.onclick=()=>showEv(tlSel+1);
  const body=el('div',{},el('h4',{text:e[2]}),el('p',{class:'muted',text:e[3]}));if(e[5])body.append(el('p',{class:'small'},el('a',{href:e[5],text:'Source'})));
  d.append(el('span',{class:'when',text:e[1]}),body,el('div',{class:'tl-nav'},prev,next))}
-showEv(7);
+showEv(0);
 
 /* loop */
 const LOOPS={'2023':{who:'You',sub:'carry the code',steps:['Ask the chat for a script','Copy it into ArcGIS Pro or IDLE','Run it, and copy the error','Paste the error back','Repeat until it runs'],gate:-1},
@@ -1595,31 +1558,6 @@ $('#qkDate').textContent='Jan 1 – Dec 31, 2025 (UTC)';
 const qio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){qio.disconnect();if(!reduce)draw()}},{threshold:.5});qio.observe(svg);
 })();
 
-/* dhh */
-const DHH=[
- ['~0:03','A year earlier','He thought of AI as autocomplete, or a chatbot for looking things up.',''],
- ['~0:08','Opus 4.5','Late November 2025 was his turning point: the model plus an agent harness could finish real work.',''],
- ['~0:11','Sub-agents','Helper agents sped up long tasks in the spring, but needed close steering.',''],
- ['~0:16','A caution','Changes vibe-coded by non-engineers damaged the architecture and needed manual cleanup.','warn'],
- ['~0:16','How he works now','Agents write the code. He reviews its shape, and reads the critical model code line by line.',''],
- ['~0:20','The bottleneck','Taste, vision and clear ideas. Without architecture, the output turns into a “ball of mud.”',''],
- ['~0:49','Two different jobs','He separates vibe coding, never reading the code, from agentic engineering.','']];
-const dSteps=$('#dhhSteps');DHH.forEach(d=>dSteps.append(el('li',{class:d[3]?'warn':''},el('span',{text:'About '+d[0].slice(1)+' in'}),el('b',{text:d[1]}),el('p',{text:d[2]}))));
-
-/* beyond */
-const BZ=[
- ['anthropic','Legal','Prototyped a phone tree that routes a question to the right lawyer.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
- ['anthropic','Marketing','Finds underperforming ads in exported spreadsheets and drafts replacements.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
- ['anthropic','Data science','Built interactive dashboards in a language the team didn’t know.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
- ['anthropic','Security','Traces incidents through code, and turns documentation into runbooks.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
- ['anthropic','Design','Goes from a design mock-up to a working feature in a loop.','https://claude.com/blog/how-anthropic-teams-use-claude-code'],
- ['science','National lab','Lawrence Livermore expanded Claude for Enterprise to its scientists, per Anthropic.','https://www.anthropic.com/news/lawrence-livermore-national-laboratory-expands-claude-for-enterprise-to-empower-scientists-and'],
- ['science','Research agents','FutureHouse built science agents for literature and lab work, per Anthropic.','https://www.anthropic.com/customers/futurehouse'],
- ['economy','Half of occupations','In March 2026, about half of occupations show a quarter of their tasks in one vendor’s usage data.','https://www.anthropic.com/research/economic-index-march-2026-report'],
- ['economy','More delegation','In Claude Code, people delegate more of the same work than in chat (June 2026).','https://www.anthropic.com/research/economic-index-june-2026-report']];
-const BZF={anthropic:'Inside Anthropic',science:'Science',economy:'Across the economy'};
-const bzG=$('#bzGrid');BZ.forEach(z=>bzG.append(el('div',{class:'card'},el('span',{class:'tag'+(z[0]==='economy'?' cool':''),text:BZF[z[0]]}),el('h4',{text:z[1]}),el('p',{class:'small',text:z[2]}),el('a',{href:z[3],class:'small',text:'Source ↗'}))));
-
 /* context window */
 (function(){const TOTAL=200000;const st={turns:12,files:0,helpers:0,summary:0};
 const SEG=[['sys','System and built-in tools','var(--muted)'],['md','CLAUDE.md','var(--cool)'],['sk','Skill descriptions','var(--accent)'],['sum','Summary from /compact','var(--good)'],['conv','Conversation','color-mix(in srgb,var(--ink) 35%,transparent)'],['file','Files read','color-mix(in srgb,var(--ink) 60%,transparent)']];
@@ -1643,15 +1581,15 @@ render()})();
 
 /* vendor questions */
 const VQ=[
- {q:'Will our data train the model?',ask:'Ask whether your prompts, files and code are used for training, and how long they are kept.',a:['Commercial plans (Team, Enterprise, API and cloud platforms): Anthropic says it does not train on your prompts or code unless you opt in.','Standard retention is 30 days. Zero data retention is available to qualified Enterprise accounts.','Consumer plans (Free, Pro, Max): the user’s privacy setting decides whether chats are used for training.'],src:[['Data usage','https://code.claude.com/docs/en/data-usage'],['Consumer terms update','https://www.anthropic.com/news/updates-to-our-consumer-terms']]},
+ {q:'Will our data train the model?',ask:'Ask whether your prompts, files and code are used for training, and how long they are kept.',a:['Commercial plans (Team, Enterprise, API and cloud platforms): Anthropic says it does not train on your prompts or code unless you opt in.','Standard retention is 30 days. Zero data retention is available to qualified Enterprise accounts.','Consumer plans (Free, Pro, Max, Ultra): the user’s privacy setting decides whether chats are used for training.'],src:[['Data usage','https://code.claude.com/docs/en/data-usage']]},
  {q:'Which uses need a person in the loop?',ask:'Ask which uses the vendor treats as high-risk, and what they require when you use AI there.',a:['High-risk areas (legal, medical, finance, credit, insurance, housing, employment, education, healthcare access, public benefits, legal status): the policy requires “that a qualified person remain accountable” and that people are told AI was involved.','Law enforcement: the policy prohibits using it to “make or suggest decisions in law enforcement or criminal justice processes” and to track people without consent; it explicitly allows legal research and analysis by law enforcement agencies.'],src:[['Usage Policy, effective November 12, 2026','https://www.anthropic.com/legal/aup']]},
- {q:'How do they decide a model is safe to release?',ask:'Ask for the vendor’s published safety policy and its per-model evaluation reports.',a:['A Responsible Scaling Policy, version 3.4, effective July 8, 2026, ties stronger safeguards to stronger capabilities.','Each model has a published system card covering capabilities, safety testing and risk evaluations.'],src:[['Responsible Scaling Policy','https://www.anthropic.com/responsible-scaling-policy'],['Transparency hub','https://www.anthropic.com/transparency']]},
- {q:'How is the model meant to behave?',ask:'Ask whether the vendor publishes the principles its model is trained to follow.',a:['A published constitution (January 2026) sets the priorities in order: broadly safe, broadly ethical, compliant with Anthropic’s guidelines, and genuinely helpful.','It’s released under a public-domain dedication, so anyone can read and reuse it.'],src:[['Claude’s constitution','https://www.anthropic.com/constitution']]},
- {q:'Is there a government offering?',ask:'Ask about authorizations such as FedRAMP, and how agency data is kept separate.',a:['Claude for Government is delivered through a FedRAMP High authorized environment.','Claude Enterprise and the API are not FedRAMP authorized.','FedRAMP is federal; ask what your state or city requires.'],src:[['Claude for Government','https://claude.com/solutions/government'],['Public sector FAQ','https://support.claude.com/en/articles/13756069-public-sector-faqs']]},
+ {q:'How do they decide a model is safe to release?',ask:'Ask for the vendor’s published safety policy and its per-model evaluation reports.',a:['A Responsible Scaling Policy, version 3.4, the current one, ties stronger safeguards to stronger capabilities.','Each model has a published system card covering capabilities, safety testing and risk evaluations.'],src:[['Responsible Scaling Policy','https://www.anthropic.com/responsible-scaling-policy'],['Transparency hub','https://www.anthropic.com/transparency']]},
+ {q:'How is the model meant to behave?',ask:'Ask whether the vendor publishes the principles its model is trained to follow.',a:['A published constitution sets the priorities in order: broadly safe, broadly ethical, compliant with Anthropic’s guidelines, and genuinely helpful.','It’s released under a public-domain dedication, so anyone can read and reuse it.'],src:[['Claude’s constitution','https://www.anthropic.com/constitution']]},
+ {q:'Is there a government offering?',ask:'Ask about authorizations such as FedRAMP, and how agency data is kept separate.',a:['Claude for Government is delivered through a FedRAMP High authorized environment.','Claude Enterprise isn’t in a FedRAMP High environment. Claude through Amazon Bedrock or Google Cloud can be.','FedRAMP is federal; ask what your state or city requires.'],src:[['Claude for Government','https://claude.com/solutions/government']]},
  {q:'How do agents stay supervised on our machines?',ask:'Ask what stops an agent from running something you didn’t approve.',a:['Permission modes range from asking before every edit or command to a reviewed automatic mode.','Commands can run in a sandbox with file and network limits.','For untrusted content, the guidance is to review commands, avoid piping untrusted text in, and use a virtual machine or dev container.'],src:[['Claude Code security','https://code.claude.com/docs/en/security'],['Permissions','https://code.claude.com/docs/en/permissions']]}];
 let vqSel=0;const vqList=$('#vqList');const vqBtns=VQ.map((v,i)=>{const b=el('button',{class:'vq-q',type:'button','aria-pressed':'false',text:v.q});b.onclick=()=>showVQ(i);vqList.append(b);return b});
 function showVQ(i){vqSel=i;vqBtns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));const v=VQ[i];const a=$('#vqAnswer');a.innerHTML='';
- a.append(el('span',{class:'tag cool',text:'Ask any vendor'}),el('h4',{text:v.q}),el('p',{class:'muted',text:v.ask}),el('p',{style:'margin-top:14px;font-weight:700',text:'One vendor’s published answers (Anthropic), November 2026. Google’s, Microsoft’s and OpenAI’s are linked under Resources. Check your own agreement'}),el('ul',{},...v.a.map(x=>el('li',{text:x}))),el('div',{class:'src'},...v.src.map(s=>el('a',{href:s[1],text:s[0]+' ↗'}))))}
+ a.append(el('span',{class:'tag cool',text:'Ask any vendor'}),el('h4',{text:v.q}),el('p',{class:'muted',text:v.ask}),el('p',{style:'margin-top:14px;font-weight:700',text:'One vendor’s published answers (Anthropic), checked December 8, 2026. Google’s, Microsoft’s and OpenAI’s are linked under Resources. Check your own agreement'}),el('ul',{},...v.a.map(x=>el('li',{text:x}))),el('div',{class:'src'},...v.src.map(s=>el('a',{href:s[1],text:s[0]+' ↗'}))))}
 showVQ(0);
 })();
 </script>
