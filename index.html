@@ -317,6 +317,7 @@ footer .wrap{display:grid;gap:10px}
     <a href="#act4"><b>5</b>At work</a>
     <a href="#act5"><b>6</b>Responsibility</a>
     <a href="#start"><b>7</b>First session</a>
+    <a href="#talk">From the talk</a>
     <a href="#lab">Lab</a>
     <a href="#resources">Resources</a>
   </div>
@@ -329,8 +330,8 @@ footer .wrap{display:grid;gap:10px}
 
   <div class="block">
     <p class="eyebrow">The hook · Day 10 of the #30DayMapChallenge</p>
-    <h3>One brief. Eight models. No follow-up.</h3>
-    <p class="prose muted">Eight models got the same brief, thirty minutes and one message. All eight came back looking finished. Habit 2, in Act 4, shows what checking each one turned up.</p>
+    <h3>One brief. Thirteen models. No follow-up.</h3>
+    <p class="prose muted">Thirteen models got the same brief, thirty minutes and one message, and all thirteen finished. Eight of the posters are here; Habit 2, in Act 4, shows what checking each of those turned up. See <a href="https://buschbrian.github.io/notes/beneath-japan-one-prompt/">the first six</a> and <a href="https://buschbrian.github.io/notes/beneath-japan-seven-more-maps/">the next seven</a>.</p>
     <div class="strip" id="hookStrip"></div>
   </div>
 
@@ -833,7 +834,7 @@ REM     "FULL", "ROUND", "NONE", None, "PLANAR")</pre></div>
 
   <div class="block" id="h2">
     <p class="eyebrow">Habit 2 · Check the work</p>
-    <h3>All eight looked finished</h3>
+    <h3>They all looked finished</h3>
     <div class="maps">
       <div class="thumbs" id="thumbs"></div>
       <div class="panel mapview" id="mapView" aria-live="polite"></div>
@@ -1173,6 +1174,34 @@ it is done.
   </div>
 </div></section>
 
+<!-- FROM THE TALK -->
+<section class="act" id="talk"><div class="wrap">
+  <div class="act-head"><span class="act-num">◇</span><h2>From the talk</h2><p>What I opened live on December 15, and longer answers to a few questions from the group.</p></div>
+
+  <div class="block">
+    <h3>Shown live</h3>
+    <div class="cards3">
+      <a class="card" href="https://buschbrian.github.io/projects/grosvenor-arch/"><span class="tag">Drone video to 3D</span><h4>Grosvenor Arch in 3D</h4><p class="small">A weekend flight with a small drone, turned into a model you can orbit: 357 views, a Gaussian splat and USGS terrain. It took about five hours of agent work with Gemini 4 Neon. Nothing on it has been checked with a tape, so treat lengths as estimates.</p></a>
+      <a class="card" href="https://buschbrian.github.io/notes/left-fork-light-and-dark/3d/"><span class="tag">Photos on a map</span><h4>Two ways into the Subway</h4><p class="small">Photos and video from several cameras on one hike, pinned to 3D terrain in the order they were taken.</p></a>
+      <a class="card" href="https://buschbrian.github.io/projects/30-day-map-challenge-explorer/"><span class="tag">All thirty</span><h4>The map challenge explorer</h4><p class="small">Every November map in one 3D scene, with a list to jump between them.</p></a>
+      <a class="card" href="https://buschbrian.github.io/western-water-dashboard/precipitation.html"><span class="tag">JavaScript SDK</span><h4>Precipitation by basin</h4><p class="small">One page of the Western Water Dashboard. Pick a state or a basin, and the link remembers it.</p></a>
+      <div class="card"><span class="tag">Tokens and cost</span><h4><a href="https://buschbrian.github.io/notes/beneath-japan-seven-more-maps/">What each Japan map cost</a></h4><p class="small">Requests, tokens and list-price cost for the last seven of the thirteen runs. The <a href="https://buschbrian.github.io/notes/beneath-japan-one-prompt/">first six and the exact prompt</a> are in part one.</p></div>
+      <a class="card" href="https://buschbrian.github.io/notes/79-ways-to-flatten-utah/"><span class="tag">Projections</span><h4>79 ways to flatten Utah</h4><p class="small">One state, 79 projections, and how much each one bends it.</p></a>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Asked afterward</h3>
+    <div class="grid2" style="align-items:start">
+      <div class="card"><h4>Do you finish static maps in something else?</h4><p>Often. The agent downloads, extracts and reprojects the data and gets it all into one folder, using Python, GDAL and QGIS with no window open. For a map I care about, I usually finish in Illustrator. The Japan posters are the exception: those came straight from the agents.</p></div>
+      <div class="card"><h4>Which agent makes the best map?</h4><p>I don’t have one winner. The same prompt gives each model its own look, and I liked Sonnet’s the most. What they’re all good at is getting the data ready. Compare <a href="https://buschbrian.github.io/notes/beneath-japan-one-prompt/">the first six</a> and <a href="https://buschbrian.github.io/notes/beneath-japan-seven-more-maps/">the next seven</a> yourself.</p></div>
+      <div class="card"><h4>How did you get the flight lines out of the Narrows?</h4><p>The lidar files mark the points where flight strips overlap. Dropping all of them removed the lines, but the canyon walls lost detail. So slope decides: below 45° drop them all, above 70° keep them all, and blend in between. <a href="https://buschbrian.github.io/notes/zion-narrows-lidar/">The write-up has the Python</a>.</p></div>
+      <div class="card"><h4>Who decides which AI tools a city can use?</h4><p>In Millcreek, the city does. OpenAI was approved in 2024, and our city manager approved Claude in July 2026. Other places have their own policies, so ask before you start.</p></div>
+      <div class="card"><h4>One more to try: let it watch you work</h4><p>I’ve recorded my screen in Illustrator and ArcGIS Pro, given an agent the recording, and asked how to do it faster. It finds shortcuts I never knew about. Keep anything private off the screen first.</p></div>
+    </div>
+  </div>
+</div></section>
+
 <!-- LAB -->
 <section class="act" id="lab"><div class="wrap">
   <div class="act-head"><span class="act-num">◇</span><h2>Lab</h2><p>Five small interactives built from the demos. Each opens on its own page.</p></div>
@@ -1251,7 +1280,7 @@ it is done.
 </main>
 
 <footer><div class="wrap">
-  <p>Brian Busch, GISP · Senior GIS Analyst, City of Millcreek, Utah · Prepared for the UGRC GISAC Innovation Subcommittee, December 15, 2026.</p>
+  <p>Brian Busch, GISP · Senior GIS Analyst, City of Millcreek, Utah · Prepared for the UGRC GISAC Innovation Subcommittee, December 15, 2026. Updated after the talk.</p>
   <p>Personal notes. Not official guidance from the City of Millcreek or UGRC, and not an endorsement of any vendor. Map challenge work used public data and personal subscriptions.</p>
 </div></footer>
 
@@ -1288,7 +1317,7 @@ document.querySelectorAll('section.act').forEach(s=>io.observe(s));
 const MODELS=[
  {id:'opus',n:'Opus 5.5',r:'Trenches drawn and deep events ringed.',w:'Printed the wrong first author for its source.'},
  {id:'sol',n:'Sol 6.1',r:'The handsomest dark plate.',w:'Its depth ramp runs backward: the deepest events are palest.'},
- {id:'terra',n:'Terra 6.1',r:'Calm, with four clean classes.',w:'The thinnest argument of the eight.',weak:true},
+ {id:'terra',n:'Terra 6.1',r:'Calm, with four clean classes.',w:'The thinnest argument of these eight.',weak:true},
  {id:'sonnet',n:'Sonnet 5.5',r:'The most disciplined design, and the only peer-reviewed citation.',w:'Its findings are set tiny.',weak:true},
  {id:'haiku',n:'Haiku 5.5',r:'The geography works.',w:'Its color ramp turns 87% of the events nearly black.'},
  {id:'luna',n:'Luna 6',r:'',w:'A tiny map, and a legend that doesn’t match its dots.'},
