@@ -11,7 +11,7 @@ If you reuse one, follow its own terms and credit the people who made it. This l
 | Walk through the Subway | `media/splat-walk.mp4`, `media/splat-walk-still.jpg` | © Brian Busch, all rights reserved. Made from trip video |
 | Terminal and app screenshots and recordings | `media/herdr.webp`, `media/arcpy-agent-run*`, `media/run2-run*`, `media/demo*` | The software shown, its name and its design belong to its makers |
 | Dashboard screenshot | `media/wwd.webp` | Basemap by Esri and its data providers, under their terms |
-| OpenStreetMap data in maps | `media/great-salt-lake-at-4198-feet.webp`, `media/salt-lake-county-traffic-flow.webp`, `media/zion-narrows-lidar.webp` | © OpenStreetMap contributors, [Open Database License](https://www.openstreetmap.org/copyright). The rest of each map is CC BY 4.0 |
+| OpenStreetMap data in maps | `media/great-salt-lake-at-4198-feet.webp`, `media/salt-lake-county-traffic-flow.webp`, `media/zion-narrows-lidar.webp` | © OpenStreetMap contributors, [Open Database License](https://www.openstreetmap.org/copyright). The Great Salt Lake map also credits the Great Salt Lake Strike Team. Brian Busch's part of each map is CC BY 4.0 |
 | Earthquake data | `lab/data/utah-quakes-2025.json` | USGS, public domain. Credit USGS |
 | Parks, schools and city boundaries | Results shown in the guide and lab | Utah Geospatial Resource Center, Open SGID. Credit UGRC |
 | Mona Sans and JetBrains Mono | Loaded from Google Fonts, not in this repository | SIL Open Font License 1.1 |
