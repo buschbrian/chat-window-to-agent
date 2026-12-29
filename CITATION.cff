@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please credit it as below and link the repository."
+title: "From chat window to agent"
+type: software
+authors:
+  - family-names: Busch
+    given-names: Brian
+abstract: "A guide and hands-on lab on using AI agents for GIS work, made for a talk on December 15, 2026."
+url: "https://buschbrian.github.io/chat-window-to-agent/"
+repository-code: "https://github.com/buschbrian/chat-window-to-agent"
+license: Apache-2.0
